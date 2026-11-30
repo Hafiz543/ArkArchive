@@ -188,7 +188,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
       );
     }
     return NoopStoryVideo(
-      reason: 'Linux 平台暂无剧情内嵌视频的官方或轻量播放器实现，视频段落已跳过',
+      reason: 'Linux belum memiliki pemutar video resmi atau ringan untuk video dalam cerita, segmen video dilewati',
       // 显式注入的 Noop 同样要把跳过诊断回传引擎，与引擎默认 Noop 一致。
       onWarning: (message) {
         if (mounted) {
@@ -205,7 +205,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
     try {
       loader = FxLoader(storyFxRoot, widget.story.assets);
     } catch (e) {
-      engine.warn('特效目录配置失败：$e');
+      engine.warn('Gagal mengonfigurasi direktori efek: $e');
       return;
     }
     final names = <String>{};
@@ -217,7 +217,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
             resolveFxName(c.value('name'), widget.story.catalog.variables),
           );
         } catch (e) {
-          engine.warn('特效名称解析失败：$e');
+          engine.warn('Gagal mengurai nama efek: $e');
         }
       }
     }
@@ -240,7 +240,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
         textures.addAll(decoded);
         decoded.clear();
       } catch (e) {
-        if (mounted) engine.warn('特效 $name 加载失败：$e');
+        if (mounted) engine.warn('Gagal memuat efek $name: $e');
       } finally {
         for (final image in decoded.values) {
           image.dispose();
@@ -269,7 +269,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
         }
         textures[uri] = frame.image;
       } catch (e) {
-        engine.warn('图片解码失败：$uri：$e');
+        engine.warn('Gagal mendekode gambar: $uri: $e');
       }
     }
     try {
@@ -283,7 +283,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
       slideMask = (await codec.getNextFrame()).image;
       codec.dispose();
     } catch (e) {
-      engine.warn('滑动遮罩加载失败：$e');
+      engine.warn('Gagal memuat masker geser: $e');
     }
     for (final entry in _spriteAssets.entries) {
       try {
@@ -294,7 +294,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
         sprites[entry.key] = (await codec.getNextFrame()).image;
         codec.dispose();
       } catch (e) {
-        engine.warn('界面贴图加载失败：${entry.key}：$e');
+        engine.warn('Gagal memuat gambar antarmuka: ${entry.key}: $e');
       }
     }
     try {
@@ -302,7 +302,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
         fontFamily,
       )..addFont(rootBundle.load(MediaCatalog.fontAsset))).load();
     } catch (e) {
-      engine.warn('字体加载失败：$e');
+      engine.warn('Gagal memuat font: $e');
     }
     if (!mounted) return;
     if (_archiveMode && widget.initialCommandIndex != null) {
@@ -310,7 +310,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
       if (!mounted) return;
       if (!reached) {
         await engine.restart();
-        _archiveNotice = '所选台词无法在默认分支中定位，已回到剧情开头。';
+        _archiveNotice = 'Dialog yang dipilih tidak dapat ditemukan di cabang default, kembali ke awal cerita.';
       }
     }
     if (!mounted) return;
@@ -324,7 +324,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
     if (saved == null) return;
     try {
       if (!saved.matches(widget.story.document.script)) {
-        throw const FormatException('观看断点已失效');
+        throw const FormatException('Titik lanjut menonton sudah tidak valid');
       }
       await engine.restore(saved.checkpoint);
     } catch (_) {
@@ -597,9 +597,9 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
 
     if (!mounted) return;
     if (!ok) {
-      engine.warn('第 ${commandIndex + 1} 条命令附近无法跳转：可能存在无法自动抉择的全禁用分支。');
+      engine.warn('Tidak dapat melompat di dekat perintah ke-${commandIndex + 1}: mungkin ada cabang yang sepenuhnya dinonaktifkan dan tidak dapat dipilih otomatis.');
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('该处剧情暂不支持跳转')));
+          .showSnackBar(const SnackBar(content: Text('Cerita di bagian ini belum mendukung lompat')));
     }
     setState(() => _seekFlash = false);
     // 快速连拖时旧回调不得清掉新的拖动位置。
@@ -761,12 +761,12 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
               ),
               child: LayoutBuilder(
                 builder: (context, constraints) => Semantics(
-                  label: '剧情进度',
+                  label: 'Progres Cerita',
                   value: currentStop == null || stopPoints.isEmpty
-                      ? '未开始'
-                      : '第 ${currentStop.ordinal} / ${stopPoints.length} 句',
-                  increasedValue: '跳到下一句',
-                  decreasedValue: '跳到上一句',
+                      ? 'Belum dimulai'
+                      : 'Kalimat ${currentStop.ordinal} / ${stopPoints.length}',
+                  increasedValue: 'Lompat ke kalimat berikutnya',
+                  decreasedValue: 'Lompat ke kalimat sebelumnya',
                   onIncrease: disabled ? null : () => _seekRelativeStop(1),
                   onDecrease: disabled ? null : () => _seekRelativeStop(-1),
                   child: GestureDetector(
@@ -870,7 +870,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                               child: IgnorePointer(
                                 child: Text(
                                   // 实时倍率（§5-A5）：1.0 → 0.18 随下拉深度连续变化。
-                                  '精细定位 · 灵敏度 ×${fineSensitivity.toStringAsFixed(2)} · 拉得越深越慢',
+                                  'Penentuan posisi halus · Sensitivitas ×${fineSensitivity.toStringAsFixed(2)} · Semakin dalam ditarik, semakin lambat',
                                   style: const TextStyle(
                                     color: Colors.white70,
                                     fontSize: 11,
@@ -980,7 +980,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                                                           ),
                                                       child: const Center(
                                                         child: Text(
-                                                          '黑幕演出',
+                                                          'Adegan Layar Hitam',
                                                           style: TextStyle(
                                                             color:
                                                                 Colors.white54,
@@ -1064,7 +1064,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                                                       MainAxisSize.min,
                                                   children: [
                                                     Text(
-                                                      '第 ${previewStop.ordinal} / ${stopPoints.length} 句',
+                                                      'Kalimat ${previewStop.ordinal} / ${stopPoints.length}',
                                                       style: const TextStyle(
                                                         color: Colors.white54,
                                                         fontSize: 11,
@@ -1073,7 +1073,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                                                     ),
                                                     const SizedBox(height: 2),
                                                     Text(
-                                                      '${previewStop.speaker.isEmpty ? '剧情' : previewStop.speaker}\n${previewStop.text}',
+                                                      '${previewStop.speaker.isEmpty ? 'Narasi' : previewStop.speaker}\n${previewStop.text}',
                                                       maxLines: 4,
                                                       overflow:
                                                           TextOverflow.ellipsis,
@@ -1112,15 +1112,15 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('跳过视频播放？'),
+        title: const Text('Lewati pemutaran video?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: const Text('Batal'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('跳过'),
+            child: const Text('Lewati'),
           ),
         ],
       ),
@@ -1131,16 +1131,16 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('从这里继续观看？'),
-        content: const Text('继续后会保存当前观看进度，并替换本篇原有的观看断点。'),
+        title: const Text('Lanjutkan menonton dari sini?'),
+        content: const Text('Setelah dilanjutkan, progres menonton saat ini akan disimpan dan menggantikan titik lanjut cerita ini.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: const Text('Batal'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('继续观看'),
+            child: const Text('Lanjutkan Menonton'),
           ),
         ],
       ),
@@ -1169,10 +1169,10 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
     } catch (_) {
       if (mounted && !_progressErrorReported) {
         _progressErrorReported = true;
-        engine.warn('无法保存观看进度，请检查存储权限或剩余空间。');
+        engine.warn('Tidak dapat menyimpan progres menonton, periksa izin penyimpanan atau ruang tersisa.');
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('观看进度保存失败，请检查存储权限或剩余空间。')));
+        ).showSnackBar(const SnackBar(content: Text('Gagal menyimpan progres menonton, periksa izin penyimpanan atau ruang tersisa.')));
       }
     }
   }
@@ -1181,7 +1181,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
     _fastForwardEnd();
     if (!mounted) return;
     if (diagnostics) {
-      var copyStatus = '复制全部';
+      var copyStatus = 'Salin Semua';
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -1192,7 +1192,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
               children: [
                 StatefulBuilder(
                   builder: (context, setCopyState) => ListTile(
-                    title: const Text('资源与指令诊断'),
+                    title: const Text('Diagnostik Resource & Instruksi'),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1208,22 +1208,22 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                                       ),
                                     );
                                     if (context.mounted) {
-                                      setCopyState(() => copyStatus = '已复制全部');
+                                      setCopyState(() => copyStatus = 'Semua sudah disalin');
                                     }
                                   } catch (_) {
                                     if (context.mounted) {
                                       setCopyState(
-                                        () => copyStatus = '复制失败，请重试',
+                                        () => copyStatus = 'Gagal menyalin, coba lagi',
                                       );
                                     }
                                   }
                                 },
                           icon: Icon(
-                            copyStatus == '已复制全部' ? Icons.check : Icons.copy,
+                            copyStatus == 'Semua sudah disalin' ? Icons.check : Icons.copy,
                           ),
                         ),
                         IconButton(
-                          tooltip: '关闭',
+                          tooltip: 'Tutup',
                           onPressed: () => Navigator.pop(context),
                           icon: const Icon(Icons.close),
                         ),
@@ -1355,7 +1355,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                 children: [
                   CircularProgressIndicator(),
                   SizedBox(height: 16),
-                  Text('正在解码演出资源…', style: TextStyle(color: Colors.white)),
+                  Text('Sedang mendekode resource pertunjukan…', style: TextStyle(color: Colors.white)),
                 ],
               ),
             )
@@ -1365,7 +1365,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    '观看断点已失效，无法恢复原观看位置。',
+                    'Titik lanjut menonton sudah tidak valid, tidak dapat memulihkan posisi menonton semula.',
                     style: TextStyle(color: Colors.white),
                   ),
                   TextButton(
@@ -1376,7 +1376,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                       setState(() => _resumeFailed = false);
                       _progressChanged();
                     },
-                    child: const Text('从头观看'),
+                    child: const Text('Tonton dari Awal'),
                   ),
                 ],
               ),
@@ -1403,7 +1403,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                       icon: Icon(
                         engine.finished ? Icons.replay : Icons.play_arrow,
                       ),
-                      label: Text(engine.finished ? '重新播放' : '开始播放'),
+                      label: Text(engine.finished ? 'Putar Ulang' : 'Mulai Memutar'),
                     ),
                     if (canResume) ...[
                       const SizedBox(height: 12),
@@ -1416,7 +1416,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                         ),
                         onPressed: _resumeFromCheckpoint,
                         icon: const Icon(Icons.history),
-                        label: const Text('从上次继续'),
+                        label: const Text('Lanjutkan dari Terakhir'),
                       ),
                     ],
                   ],
@@ -1508,7 +1508,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                           children: [
                             if (!engine.theaterMode)
                               _overlayButton(
-                                tooltip: '退出播放器',
+                                tooltip: 'Keluar dari Pemutar',
                                 icon: Icons.arrow_back,
                                 onPressed: () => Navigator.pop(context),
                               )
@@ -1519,20 +1519,20 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                               children: [
                                 if (!engine.theaterMode) ...[
                                   _overlayButton(
-                                    tooltip: '对话记录',
+                                    tooltip: 'Riwayat Dialog',
                                     icon: Icons.history,
                                     onPressed: () => _showLog(),
                                   ),
                                   _overlayButton(
-                                    tooltip: '资源与指令诊断',
+                                    tooltip: 'Diagnostik Resource & Instruksi',
                                     icon: Icons.info_outline,
                                     onPressed: () => _showLog(diagnostics: true),
                                     badge: engine.warnings.isNotEmpty,
                                   ),
                                   _overlayButton(
                                     tooltip: engine.autoMode != 'default'
-                                        ? '自动播放：开启'
-                                        : '手动播放：开启',
+                                        ? 'Putar Otomatis: Aktif'
+                                        : 'Putar Manual: Aktif',
                                     icon: engine.autoMode != 'default'
                                         ? Icons.play_circle_outline
                                         : Icons.touch_app,
@@ -1547,7 +1547,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                                 ],
                                 if (videoSession != null)
                                   _overlayButton(
-                                    tooltip: '跳过视频',
+                                    tooltip: 'Lewati Video',
                                     icon: Icons.skip_next,
                                     onPressed: () => _confirmSkipVideo(videoSession),
                                   ),
@@ -1579,7 +1579,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                         children: [
                           Expanded(
                             child: Text(
-                              '档案回放 · 不保存进度\n${_archiveNotice ?? ''}',
+                              'Pemutaran Arsip · Progres tidak disimpan\n${_archiveNotice ?? ''}',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 12,
@@ -1589,7 +1589,7 @@ class _StoryPlayerState extends State<StoryPlayer> with WidgetsBindingObserver {
                           const SizedBox(width: 8),
                           TextButton(
                             onPressed: _continueFromArchive,
-                            child: const Text('继续观看'),
+                            child: const Text('Lanjutkan Menonton'),
                           ),
                         ],
                       ),
@@ -1732,7 +1732,7 @@ class _DialogueHistoryState extends State<_DialogueHistory> {
           return Stack(
             children: [
               if (widget.history.isEmpty)
-                Center(child: Text('暂无对话记录', style: base))
+                Center(child: Text('Belum ada riwayat dialog', style: base))
               else
                 Scrollbar(
                   controller: _scrollController,
@@ -1810,7 +1810,7 @@ class _DialogueHistoryState extends State<_DialogueHistory> {
                                         left: 12 * scale,
                                       ),
                                       child: Text(
-                                        isCurrent ? '当前句 ▸' : '跳转 ↵',
+                                        isCurrent ? 'Kalimat Saat Ini ▸' : 'Lompat ↵',
                                         style: base.copyWith(
                                           fontSize: 20 * scale,
                                           color: Colors.white54,
@@ -1830,7 +1830,7 @@ class _DialogueHistoryState extends State<_DialogueHistory> {
                 top: 4,
                 right: 8,
                 child: IconButton(
-                  tooltip: '关闭对话记录',
+                  tooltip: 'Tutup Riwayat Dialog',
                   onPressed: () => Navigator.pop(context),
                   color: Colors.white,
                   icon: const Icon(Icons.close),
@@ -1876,7 +1876,7 @@ class _FastForwardSpeedPanel extends StatelessWidget {
         ),
       ),
       child: Semantics(
-        label: '长按快进中，当前 $selected x倍速，下滑提升倍速',
+        label: 'Fast forward dengan tahan, saat ini $selected x, geser ke bawah untuk menaikkan kecepatan',
         liveRegion: true,
         child: SizedBox(
           width: _width,
@@ -1979,7 +1979,7 @@ class _FastForwardSpeedPanel extends StatelessWidget {
       ),
       const SizedBox(width: 4),
       Text(
-        '倍速',
+        'Kecepatan',
         style: TextStyle(
           fontFamily: AppTypography.sans,
           fontSize: 11,

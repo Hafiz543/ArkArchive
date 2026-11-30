@@ -49,7 +49,7 @@ class JustAudioOutput implements StoryAudio {
       // 加载和延迟不阻塞视觉指令，过时请求在播放前丢弃。
       unawaited(
         _play(c, channel, request, epoch).catchError((Object e) {
-          onWarning('音频 ${c.value('key')}：$e');
+          onWarning('Audio ${c.value('key')}: $e');
         }),
       );
     } else if (c.tag.startsWith('stop')) {
@@ -91,7 +91,7 @@ class JustAudioOutput implements StoryAudio {
     if (stale()) return;
     final key = catalog.audio(c.value('key'));
     if (key == null) {
-      onWarning('未找到音频 ${c.value('key')}');
+      onWarning('Audio tidak ditemukan ${c.value('key')}');
       return;
     }
     final intro = catalog.audio(c.value('intro'));
@@ -149,7 +149,7 @@ class JustAudioOutput implements StoryAudio {
   void _start(_Track track) {
     unawaited(
       track.player.play().catchError((Object e) {
-        onWarning('音频播放失败：$e');
+        onWarning('Gagal memutar audio: $e');
       }),
     );
   }
@@ -180,7 +180,7 @@ class JustAudioOutput implements StoryAudio {
       }
       if (release) await _release(track);
     } catch (e) {
-      if (!track.released) onWarning('音量过渡失败：$e');
+      if (!track.released) onWarning('Gagal transisi volume: $e');
     }
   }
 

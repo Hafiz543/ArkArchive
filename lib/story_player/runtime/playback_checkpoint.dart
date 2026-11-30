@@ -24,7 +24,7 @@ class PlaybackCheckpoint {
     if (cursor is! int || cursor < 0 || trace is! List ||
         (trace.isEmpty && cursor != 0) || (trace.isNotEmpty && cursor == 0) ||
         trace.length > 100000 || trace.any((v) => v is! int)) {
-      throw const FormatException('观看断点格式无效');
+      throw const FormatException('Format titik tonton tidak valid');
     }
     return PlaybackCheckpoint(cursor: cursor, trace: trace.cast<int>());
   }

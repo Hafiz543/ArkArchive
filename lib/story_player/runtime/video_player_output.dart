@@ -42,7 +42,7 @@ class VideoPlayerStoryVideo implements StoryVideo {
     final res = c.value('res');
     final uri = catalog.video(url, res);
     if (uri == null) {
-      onWarning?.call('第 ${c.line} 行：video 缺少 url 或 res 参数');
+      onWarning?.call('Baris ${c.line}: video tidak memiliki parameter url atau res');
       return;
     }
     await play(uri, line: c.line);
@@ -72,7 +72,7 @@ class VideoPlayerStoryVideo implements StoryVideo {
       controller.addListener(() {
         final value = controller.value;
         if (value.hasError) {
-          onWarning?.call('视频播放失败：${value.errorDescription ?? uri}');
+          onWarning?.call('Gagal memutar video: ${value.errorDescription ?? uri}');
           finish();
         } else if (
         // 官方完成状态（VideoEventType.completed → isCompleted），
@@ -91,7 +91,7 @@ class VideoPlayerStoryVideo implements StoryVideo {
         // 这里全部结束等待，避免指令队列永久卡住。
         if (!controller.value.isInitialized ||
             controller.value.duration == Duration.zero) {
-          onWarning?.call('第 $line 行：video 无法播放 $uri（初始化未就绪）');
+          onWarning?.call('Baris $line: video tidak bisa diputar $uri (inisialisasi belum siap)');
           return;
         }
         // 仅在没有暂停意图时开播；初始化期间切后台/暂停的意图不丢。
@@ -99,7 +99,7 @@ class VideoPlayerStoryVideo implements StoryVideo {
           await controller.play();
         }
       } catch (e) {
-        onWarning?.call('第 $line 行：video 无法播放 $uri（$e）');
+        onWarning?.call('Baris $line: video tidak bisa diputar $uri ($e)');
         return;
       }
       await completer.future;

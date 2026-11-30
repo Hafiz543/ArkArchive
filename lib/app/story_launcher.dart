@@ -120,11 +120,11 @@ class _StoryLauncherState extends State<StoryLauncher> {
 
   int? _cacheBytes;
   String? _cacheLocation;
-  static const _categories = ['全部', '主线篇章', '支线活动', '微型故事集', '玩法衍生篇', '其他档案'];
+  static const _categories = ['Semua', 'Cerita Utama', 'Event Sampingan', 'Koleksi Cerita Mini', 'Cerita Turunan Gameplay', 'Arsip Lainnya'];
   static const _navigation = [
-    (Icons.library_books_outlined, '剧情馆', '01'),
-    (Icons.people_outline, '人物档案', '02'),
-    (Icons.tune, '系统设置', '03'),
+    (Icons.library_books_outlined, 'Galeri Cerita', '01'),
+    (Icons.people_outline, 'Arsip Karakter', '02'),
+    (Icons.tune, 'Pengaturan Sistem', '03'),
   ];
 
   @override
@@ -149,12 +149,12 @@ class _StoryLauncherState extends State<StoryLauncher> {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!opened && mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('无法打开链接，请检查浏览器设置。')));
+            .showSnackBar(const SnackBar(content: Text('Tidak dapat membuka tautan, periksa pengaturan browser.')));
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('无法打开链接：$error')));
+            .showSnackBar(SnackBar(content: Text('Tidak dapat membuka tautan: $error')));
       }
     }
   }
@@ -180,7 +180,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _cacheMessage = '无法读取离线记录，请检查存储权限或空间。');
+      if (mounted) setState(() => _cacheMessage = 'Tidak dapat membaca data offline, periksa izin penyimpanan atau ruang kosong.');
     } finally {
       if (mounted) setState(() => _loadingCached = false);
     }
@@ -272,7 +272,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('无法打开缓存目录：$error')));
+            .showSnackBar(SnackBar(content: Text('Tidak dapat membuka direktori cache: $error')));
       }
     }
   }
@@ -293,18 +293,18 @@ class _StoryLauncherState extends State<StoryLauncher> {
     }
     setState(() => _movingDirectory = true);
     try {
-      final path = await getDirectoryPath(confirmButtonText: '选择缓存目录');
+      final path = await getDirectoryPath(confirmButtonText: 'Pilih Direktori Cache');
       if (path == null || !mounted) return;
       if (_hasActiveExports) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('有素材导出任务进行中，请等待完成后再切换缓存目录。')),
+          const SnackBar(content: Text('Ada tugas ekspor aset yang sedang berjalan, tunggu sampai selesai sebelum mengganti direktori cache.')),
         );
         return;
       }
       if (_pathBreaksAudio(path)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('所选路径包含中文，Windows 上会导致音频无法播放，请改用纯英文路径。'),
+            content: Text('Jalur yang dipilih mengandung karakter Cina, audio tidak dapat diputar di Windows, gunakan jalur berbahasa Inggris saja.'),
           ),
         );
         return;
@@ -313,12 +313,12 @@ class _StoryLauncherState extends State<StoryLauncher> {
       await _refreshCacheInfo();
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('缓存目录已切换，原目录文件仍然保留。')));
+            .showSnackBar(const SnackBar(content: Text('Direktori cache telah diganti, file di direktori lama tetap tersimpan.')));
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('无法切换缓存目录：$error')));
+            .showSnackBar(SnackBar(content: Text('Tidak dapat mengganti direktori cache: $error')));
       }
     } finally {
       if (mounted) setState(() => _movingDirectory = false);
@@ -334,7 +334,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('并发设置无法保存，当前值仅在本次运行中生效。')));
+        ).showSnackBar(const SnackBar(content: Text('Pengaturan unduhan bersamaan tidak dapat disimpan, nilai saat ini hanya berlaku untuk sesi ini.')));
       }
     }
   }
@@ -347,7 +347,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('提示设置无法保存，当前选择仅在本次运行中生效。')),
+          const SnackBar(content: Text('Pengaturan peringatan tidak dapat disimpan, pilihan saat ini hanya berlaku untuk sesi ini.')),
         );
       }
     }
@@ -363,7 +363,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('设置无法保存，当前值仅在本次运行中生效。')));
+        ).showSnackBar(const SnackBar(content: Text('Pengaturan tidak dapat disimpan, nilai saat ini hanya berlaku untuk sesi ini.')));
       }
     }
   }
@@ -402,18 +402,18 @@ class _StoryLauncherState extends State<StoryLauncher> {
           barrierDismissible: false,
           builder: (dialogContext) => StatefulBuilder(
             builder: (dialogContext, setDialogState) => AlertDialog(
-              title: const Text('使用移动数据缓存？'),
+              title: const Text('Gunakan data seluler untuk cache?'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('当前网络可能使用移动数据。剧情图片和音频可能消耗较多流量，是否继续本次缓存？'),
+                  const Text('Jaringan saat ini mungkin menggunakan data seluler. Gambar dan audio cerita dapat menghabiskan banyak kuota, lanjutkan cache kali ini?'),
                   CheckboxListTile(
                     key: const ValueKey('mobile-data-dont-ask'),
                     value: dontAskAgain,
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
-                    title: const Text('不再提示'),
+                    title: const Text('Jangan tampilkan lagi'),
                     onChanged: (value) =>
                         setDialogState(() => dontAskAgain = value ?? false),
                   ),
@@ -423,12 +423,12 @@ class _StoryLauncherState extends State<StoryLauncher> {
                 TextButton(
                   onPressed: () =>
                       Navigator.pop(dialogContext, (false, dontAskAgain)),
-                  child: const Text('停止缓存'),
+                  child: const Text('Hentikan Cache'),
                 ),
                 TextButton(
                   onPressed: () =>
                       Navigator.pop(dialogContext, (true, dontAskAgain)),
-                  child: const Text('继续缓存'),
+                  child: const Text('Lanjutkan Cache'),
                 ),
               ],
             ),
@@ -486,7 +486,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
     final allowed = await _checkCacheNetwork();
     if (!allowed) {
       if (mounted && _networkStopped) {
-        setState(() => _cacheMessage = '已停止缓存，未继续使用移动数据。');
+        setState(() => _cacheMessage = 'Cache dihentikan, data seluler tidak digunakan.');
       }
       return;
     }
@@ -559,7 +559,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
         try {
           await _repository.forgetCachedStory(job.entry);
         } catch (error) {
-          job.error = '无法删除离线记录：$error';
+          job.error = 'Tidak dapat menghapus data offline: $error';
           job.status = CacheJobStatus.failed;
         }
       }
@@ -594,10 +594,10 @@ class _StoryLauncherState extends State<StoryLauncher> {
     setState(() {
       _networkPaused = false;
       _cacheMessage = [
-        if (stopped) '已停止缓存，未继续使用移动数据。',
-        if (_cacheJobs.isNotEmpty) '缓存完成，共 $completed 幕。',
+        if (stopped) 'Cache dihentikan, data seluler tidak digunakan.',
+        if (_cacheJobs.isNotEmpty) 'Cache selesai, total $completed adegan.',
         if (failures.isNotEmpty)
-          '部分剧情缓存失败：\n${failures.map((job) => '${job.entry.title}：${job.error}').join('\n')}',
+          'Sebagian cerita gagal di-cache:\n${failures.map((job) => '${job.entry.title}: ${job.error}').join('\n')}',
       ].join('\n');
     });
   }
@@ -639,7 +639,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
       final separator = defaultTargetPlatform == TargetPlatform.windows
           ? r'\'
           : '/';
-      return '${base.path}$separator方舟档案室';
+      return '${base.path}$separatorArkArchive';
     } catch (_) {
       return '';
     }
@@ -738,7 +738,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
         SnackBar(
           content: Text(
             hasFailure
-                ? '素材导出完成，${result.failures.length} 个文件失败，详见 manifest.json。'
+                ? 'Ekspor aset selesai, ${result.failures.length} file gagal, lihat manifest.json untuk detail.'
                 : job.target.describeCompletion(result.rootPath),
           ),
           duration: const Duration(seconds: 6),
@@ -764,16 +764,16 @@ class _StoryLauncherState extends State<StoryLauncher> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('删除离线剧情？'),
-        content: Text('删除选中的 ${entries.length} 幕剧情的离线记录和全部缓存素材。'),
+        title: const Text('Hapus cerita offline?'),
+        content: Text('Hapus data offline dan semua aset cache dari ${entries.length} adegan cerita yang dipilih.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: const Text('Batal'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('删除'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -802,9 +802,9 @@ class _StoryLauncherState extends State<StoryLauncher> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('删除未完全完成：$error'),
+            content: Text('Penghapusan tidak sepenuhnya selesai: $error'),
             action: SnackBarAction(
-              label: '重试',
+              label: 'Coba Lagi',
               onPressed: () => _deleteCached(entries),
             ),
           ),
@@ -838,19 +838,19 @@ class _StoryLauncherState extends State<StoryLauncher> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('清空素材缓存？'),
+        title: const Text('Kosongkan cache aset?'),
         content: const Text(
-          '删除所有已下载的剧情脚本、图片和音频，并清除离线记录。保留剧情目录和下载设置，之后播放需要重新下载。',
+          'Hapus semua skrip cerita, gambar, dan audio yang sudah diunduh, serta hapus data offline. Daftar cerita dan pengaturan unduhan tetap dipertahankan, pemutaran berikutnya perlu mengunduh ulang.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: const Text('Batal'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(
-              '清空缓存',
+              'Kosongkan Cache',
               style: TextStyle(color: AppColors.of(context).danger),
             ),
           ),
@@ -873,12 +873,12 @@ class _StoryLauncherState extends State<StoryLauncher> {
       if (mounted) {
         setState(() => _cacheMessage = null);
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('素材缓存已清空。')));
+            .showSnackBar(const SnackBar(content: Text('Cache aset telah dikosongkan.')));
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('清理未完全完成：$error')));
+            .showSnackBar(SnackBar(content: Text('Pembersihan tidak sepenuhnya selesai: $error')));
       }
     } finally {
       try {
@@ -888,7 +888,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
         if (mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(const SnackBar(content: Text('无法刷新离线记录，请重新打开应用确认。')));
+          ).showSnackBar(const SnackBar(content: Text('Tidak dapat memperbarui data offline, buka ulang aplikasi untuk memastikan.')));
         }
       } finally {
         if (mounted) setState(() => _deletingCache = false);
@@ -909,7 +909,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
       unawaited(_repository.restoreCachedMetadata(groups).catchError((_) {}));
       unawaited(_refreshCacheInfo());
     } catch (e) {
-      if (mounted) setState(() => _indexError = '剧情目录加载失败：$e');
+      if (mounted) setState(() => _indexError = 'Gagal memuat daftar cerita: $e');
     }
   }
 
@@ -946,7 +946,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
       if (!document.script.commands.any(
         (c) => c.tag == 'dialogue' || c.text.isNotEmpty,
       )) {
-        throw const FormatException('脚本中没有可播放内容');
+        throw const FormatException('Skrip tidak berisi konten yang dapat diputar');
       }
       final location = archive
           ? locateCharacterReplay(document, archiveStory, snippet)
@@ -1001,10 +1001,10 @@ class _StoryLauncherState extends State<StoryLauncher> {
       if (mounted) setState(() {});
     } catch (e) {
       if (mounted) {
-        setState(() => _playError = '加载失败：$e');
+        setState(() => _playError = 'Gagal memuat: $e');
         if (_page == 2 || archive) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('加载失败：$e')));
+              .showSnackBar(SnackBar(content: Text('Gagal memuat: $e')));
         }
       }
     } finally {
@@ -1203,7 +1203,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
                               ),
                               const SizedBox(height: 20),
                               const Text(
-                                '正在准备演出',
+                                'Menyiapkan pertunjukan',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 21,
@@ -1226,8 +1226,8 @@ class _StoryLauncherState extends State<StoryLauncher> {
                               const SizedBox(height: 12),
                               Text(
                                 _total == 0
-                                    ? '正在读取脚本与资源配置…'
-                                    : '已处理 $_done / $_total 个资源',
+                                    ? 'Membaca skrip dan konfigurasi sumber daya…'
+                                    : 'Telah memproses $_done / $_total sumber daya',
                                 style: TextStyle(
                                   color: AppColors.of(context).secondary,
                                   fontSize: 12,
@@ -1295,7 +1295,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Text(
-                    '方舟档案室',
+                    'ArkArchive',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -1332,7 +1332,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
           Padding(
             padding: EdgeInsets.all(20),
             child: Text(
-              '剧情浏览与离线阅读',
+              'Jelajahi cerita & baca offline',
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.of(context).subtext,
@@ -1350,7 +1350,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
   });
 
   Widget _cacheShortcut() => IconButton(
-    tooltip: '离线与缓存',
+    tooltip: 'Offline & Cache',
     onPressed: _openCache,
     icon: Badge(
       isLabelVisible:
@@ -1366,7 +1366,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
       children: [
         ArchivePageHeader(
           key: const Key('catalog-header'),
-          title: '剧情馆',
+          title: 'Galeri Cerita',
           trailing: _cacheShortcut(),
           bottom: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1381,12 +1381,12 @@ class _StoryLauncherState extends State<StoryLauncher> {
                 }),
                 style: const TextStyle(fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: '搜索篇章、关卡或剧情标题',
+                  hintText: 'Cari bab, stage, atau judul cerita',
                   prefixIcon: const Icon(Icons.search, size: 20),
                   suffixIcon: _filter.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: '清除搜索',
+                          tooltip: 'Hapus pencarian',
                           onPressed: () {
                             _search.clear();
                             setState(() {
@@ -1439,10 +1439,10 @@ class _StoryLauncherState extends State<StoryLauncher> {
                 ),
                 TextButton(
                   onPressed: () => _open(_opening!),
-                  child: const Text('重试'),
+                  child: const Text('Coba Lagi'),
                 ),
                 IconButton(
-                  tooltip: '关闭错误提示',
+                  tooltip: 'Tutup pemberitahuan error',
                   onPressed: () => setState(() => _playError = null),
                   icon: const Icon(Icons.close, size: 18),
                 ),
@@ -1480,8 +1480,8 @@ class _StoryLauncherState extends State<StoryLauncher> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               child: Text(
                 _groups == null
-                    ? '正在读取剧情索引'
-                    : '${groups.length} 个篇章 · ${groups.fold<int>(0, (sum, group) => sum + _entries(group).length)} 幕',
+                    ? 'Membaca indeks cerita'
+                    : '${groups.length} bab · ${groups.fold<int>(0, (sum, group) => sum + _entries(group).length)} adegan',
                 style: TextStyle(
                   color: AppColors.of(context).subtext,
                   fontSize: 12,
@@ -1498,7 +1498,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
-                      tooltip: '上一页',
+                      tooltip: 'Halaman sebelumnya',
                       onPressed: page == 0
                           ? null
                           : () => setState(
@@ -1507,7 +1507,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
                       icon: const Icon(Icons.chevron_left),
                     ),
                     PopupMenuButton<int>(
-                      tooltip: '选择页码',
+                      tooltip: 'Pilih halaman',
                       initialValue: page,
                       onSelected: (value) =>
                           setState(() => _catalogPages[category] = value),
@@ -1515,7 +1515,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
                         for (var index = 0; index < pageCount; index++)
                           PopupMenuItem(
                             value: index,
-                            child: Text('第 ${index + 1} 页'),
+                            child: Text('Halaman ${index + 1}'),
                           ),
                       ],
                       child: Padding(
@@ -1541,7 +1541,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
                       ),
                     ),
                     IconButton(
-                      tooltip: '下一页',
+                      tooltip: 'Halaman berikutnya',
                       onPressed: page + 1 == pageCount
                           ? null
                           : () => setState(
@@ -1621,19 +1621,19 @@ class _StoryLauncherState extends State<StoryLauncher> {
     if (_indexError != null) {
       status = ArchiveEmpty(
         icon: Icons.wifi_off,
-        title: '暂时无法读取目录',
+        title: 'Daftar tidak dapat dibaca untuk sementara',
         message: _indexError!,
         action: OutlinedButton.icon(
           onPressed: _loadIndex,
           icon: const Icon(Icons.refresh, size: 18),
-          label: const Text('重新加载目录'),
+          label: const Text('Muat ulang daftar'),
         ),
       );
     } else if (_groups == null) {
       status = const ArchiveEmpty(
         icon: Icons.hourglass_empty,
-        title: '正在从 PRTS 读取剧情目录…',
-        message: '首次加载需要网络连接。',
+        title: 'Membaca daftar cerita dari PRTS…',
+        message: 'Pemuatan pertama memerlukan koneksi internet.',
         action: SizedBox(
           width: 24,
           height: 24,
@@ -1643,8 +1643,8 @@ class _StoryLauncherState extends State<StoryLauncher> {
     } else if (groups.isEmpty) {
       status = ArchiveEmpty(
         icon: Icons.search_off,
-        title: '没有匹配的剧情',
-        message: '试试其他关键词或切换分类。',
+        title: 'Tidak ada cerita yang cocok',
+        message: 'Coba kata kunci lain atau ganti kategori.',
         action: TextButton(
           onPressed: () {
             _search.clear();
@@ -1654,7 +1654,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
             });
             _selectCategory(0);
           },
-          child: const Text('查看全部剧情'),
+          child: const Text('Lihat semua cerita'),
         ),
       );
     }
@@ -1720,7 +1720,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
                 ),
               ),
               subtitle: Text(
-                '${_categories[_categoryOf(group)]} · ${_entries(group).length} 幕',
+                '${_categories[_categoryOf(group)]} · ${_entries(group).length} adegan',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.of(context).subtext,
@@ -1744,7 +1744,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
           title: group.name,
           trailing: _cacheShortcut(),
           leading: IconButton(
-            tooltip: '返回剧情馆',
+            tooltip: 'Kembali ke Galeri Cerita',
             onPressed: _leaveActivity,
             icon: const Icon(Icons.arrow_back, size: 22),
           ),
@@ -1757,7 +1757,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: Text(
-                    '${_categories[_categoryOf(group)]} · ${entries.length} 幕',
+                    '${_categories[_categoryOf(group)]} · ${entries.length} adegan',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.of(context).subtext,
@@ -1796,18 +1796,18 @@ class _StoryLauncherState extends State<StoryLauncher> {
   /// 导出菜单文案：运行中显示进度，其余状态下打开结果或新对话框。
   Widget _exportMenuLabel(StoryEntry entry) {
     final job = _exportJobs[entry.path];
-    if (job == null) return const Text('导出素材…');
+    if (job == null) return const Text('Ekspor aset…');
     return AnimatedBuilder(
       animation: job,
       builder: (context, _) {
         if (job.status == ExportJobStatus.running) {
           final percent = (job.progress * 100).round();
-          return Text(job.total == 0 ? '导出中…' : '导出中 $percent%');
+          return Text(job.total == 0 ? 'Mengekspor…' : 'Mengekspor $percent%');
         }
         final result = job.result;
-        if (result != null && result.completed) return const Text('已导出，点击查看');
-        if (result != null) return const Text('部分失败，点击查看');
-        return const Text('查看导出结果');
+        if (result != null && result.completed) return const Text('Sudah diekspor, ketuk untuk melihat');
+        if (result != null) return const Text('Sebagian gagal, ketuk untuk melihat');
+        return const Text('Lihat hasil ekspor');
       },
     );
   }
@@ -1846,13 +1846,13 @@ class _StoryLauncherState extends State<StoryLauncher> {
                         children: [
                           if (hasProgress)
                             ArchiveTag(
-                              '继续观看',
+                              'Lanjutkan menonton',
                               key: ValueKey('continue-${entry.path}'),
                               color: AppColors.of(context).yellow,
                             ),
                           if (!hasProgress && completed)
                             ArchiveTag(
-                              '已看完',
+                              'Sudah ditonton',
                               key: ValueKey('completed-${entry.path}'),
                               color: AppColors.of(context).green,
                             ),
@@ -1871,7 +1871,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
                             ),
                           if (activeJob)
                             Tooltip(
-                              message: '缓存中',
+                              message: 'Meng-cache',
                               child: Icon(
                                 Icons.downloading,
                                 size: 16,
@@ -1880,7 +1880,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
                             )
                           else if (_cached.contains(entry.path))
                             Tooltip(
-                              message: '已缓存',
+                              message: 'Sudah di-cache',
                               child: Icon(
                                 Icons.offline_pin_outlined,
                                 size: 16,
@@ -1907,12 +1907,12 @@ class _StoryLauncherState extends State<StoryLauncher> {
               ),
               const SizedBox(width: 8),
               IconButton(
-                tooltip: '播放 ${entry.title}',
+                tooltip: 'Putar ${entry.title}',
                 onPressed: () => _open(entry),
                 icon: const Icon(Icons.play_arrow, size: 22),
               ),
               PopupMenuButton<String>(
-                tooltip: '${entry.title}的更多操作',
+                tooltip: 'Opsi lainnya untuk ${entry.title}',
                 position: PopupMenuPosition.under,
                 offset: const Offset(0, 4),
                 // 置零消除 under 模式对 IconButton 默认 padding 的 8px 补偿，
@@ -1943,10 +1943,10 @@ class _StoryLauncherState extends State<StoryLauncher> {
                         const SizedBox(width: 12),
                         Text(
                           _cached.contains(entry.path)
-                              ? '已缓存'
+                              ? 'Sudah di-cache'
                               : activeJob
-                              ? '缓存中'
-                              : '缓存',
+                              ? 'Meng-cache'
+                              : 'Cache',
                         ),
                       ],
                     ),

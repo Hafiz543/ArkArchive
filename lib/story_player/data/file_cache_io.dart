@@ -72,7 +72,7 @@ class FileCache {
         await const MethodChannel('story_cache_directory')
             .invokeMethod<void>('restore', selected.parent.absolute.path);
       }
-      if (!await selected.exists()) throw FileSystemException('缓存目录不存在', path);
+      if (!await selected.exists()) throw FileSystemException('Direktori cache tidak ada', path);
       return selected;
     }
     final folder = Directory(
@@ -99,7 +99,7 @@ class FileCache {
   Future<void> setDirectory(String parentPath) async {
     final parent = Directory(parentPath);
     if (!await parent.exists()) {
-      throw FileSystemException('选择的目录不存在', parentPath);
+      throw FileSystemException('Direktori yang dipilih tidak ada', parentPath);
     }
     final source = await _folder();
     final target = Directory(
@@ -113,7 +113,7 @@ class FileCache {
           : current == selected) {
         return;
       }
-      throw FileSystemException('目标已包含 story_assets 目录，未覆盖任何文件', target.path);
+      throw FileSystemException('Target sudah berisi direktori story_assets, tidak ada file yang ditimpa', target.path);
     }
     if (Platform.isMacOS) {
       await const MethodChannel('story_cache_directory')
@@ -163,7 +163,7 @@ class FileCache {
   Future<void> openDirectory() async {
     final directory = await _folder();
     if (!await directory.exists()) {
-      throw FileSystemException('缓存目录不存在', directory.path);
+      throw FileSystemException('Direktori cache tidak ada', directory.path);
     }
     final path = await directory.resolveSymbolicLinks();
     if (Platform.isWindows) {
@@ -173,7 +173,7 @@ class FileCache {
     } else if (Platform.isLinux) {
       await _startProcess('xdg-open', [path]);
     } else {
-      throw UnsupportedError('当前平台不支持打开缓存目录');
+      throw UnsupportedError('Platform saat ini tidak mendukung membuka direktori cache');
     }
   }
 

@@ -26,7 +26,7 @@ abstract class StoryVideo {
 
 /// 无画面实现：记录一次警告后立即返回，剧情继续。
 class NoopStoryVideo implements StoryVideo {
-  NoopStoryVideo({this.reason = '当前平台暂不支持剧情内嵌视频播放，已跳过', this.onWarning});
+  NoopStoryVideo({this.reason = 'Platform saat ini belum mendukung pemutaran video dalam cerita, dilewati', this.onWarning});
 
   final String reason;
 
@@ -36,7 +36,7 @@ class NoopStoryVideo implements StoryVideo {
 
   @override
   Future<void> execute(StoryCommand command) async {
-    onWarning?.call('第 ${command.line} 行：$reason');
+    onWarning?.call('Baris ${command.line}: $reason');
   }
 
   @override

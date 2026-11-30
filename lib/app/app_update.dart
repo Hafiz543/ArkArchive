@@ -11,7 +11,7 @@ export 'app_update_stub.dart'
     show UpdateFileStore, detectAndroidAbi;
 
 /// 更新源仓库；项目主页、Issues 与发布页链接由它派生。
-const String updateRepository = 'horizonzzzz/ArkArchive';
+const String updateRepository = 'Hafiz543/ArkArchive';
 
 /// Android 安装包文件名上常见的架构标识，按设备主架构匹配。
 const List<String> androidAbis = ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86'];
@@ -231,7 +231,7 @@ class AppUpdateClient {
   Future<AppUpdate?> check() async {
     final current = currentVersion?.trim();
     if (current == null || current.isEmpty) {
-      throw const AppUpdateException('无法读取当前版本号。', definitive: true);
+      throw const AppUpdateException('Tidak dapat membaca nomor versi saat ini.', definitive: true);
     }
     try {
       return await _checkViaApi(current);
@@ -241,7 +241,7 @@ class AppUpdateClient {
         return await _checkViaAtom(current);
       } on AppUpdateException catch (atomError) {
         throw AppUpdateException(
-          '${apiError.message}（备用通道：${atomError.message}）',
+          '${apiError.message} (saluran cadangan: ${atomError.message})',
         );
       }
     }
@@ -260,31 +260,31 @@ class AppUpdateClient {
           )
           .timeout(const Duration(seconds: 15));
     } on TimeoutException {
-      throw const AppUpdateException('检查更新超时，请稍后重试。');
+      throw const AppUpdateException('Pemeriksaan update kehabisan waktu, coba lagi nanti.');
     } catch (_) {
-      throw const AppUpdateException('无法连接更新服务器。');
+      throw const AppUpdateException('Tidak dapat terhubung ke server update.');
     }
     if (response.statusCode == 404) {
-      throw const AppUpdateException('尚未发布任何版本。', definitive: true);
+      throw const AppUpdateException('Belum ada versi yang dirilis.', definitive: true);
     }
     if (response.statusCode == 403) {
       // 共享出口 IP（如手机代理/VPN）容易触发 GitHub API 匿名限流；
       // 交给 Release Atom 备用通道，无需用户关闭代理重试。
       throw const AppUpdateException(
-        'GitHub 接口拒绝访问（HTTP 403），常见于代理或 VPN 出口 IP 被限流。',
+        'Akses antarmuka GitHub ditolak (HTTP 403), umumnya karena IP keluar proxy atau VPN dibatasi.',
       );
     }
     if (response.statusCode != 200) {
-      throw AppUpdateException('更新服务返回 HTTP ${response.statusCode}。');
+      throw AppUpdateException('Layanan update mengembalikan HTTP ${response.statusCode}.');
     }
     final dynamic data;
     try {
       data = jsonDecode(utf8.decode(response.bodyBytes));
     } catch (_) {
-      throw const AppUpdateException('更新信息格式异常。');
+      throw const AppUpdateException('Format info update tidak valid.');
     }
     if (data is! Map<String, dynamic> || data['tag_name'] is! String) {
-      throw const AppUpdateException('更新信息缺少版本号。');
+      throw const AppUpdateException('Info update tidak memiliki nomor versi.');
     }
     final tag = data['tag_name'] as String;
     if (compareVersions(tag, current) <= 0) return null;
@@ -330,16 +330,16 @@ class AppUpdateClient {
           )
           .timeout(const Duration(seconds: 15));
     } on TimeoutException {
-      throw const AppUpdateException('备用通道超时，请稍后重试。');
+      throw const AppUpdateException('Saluran cadangan kehabisan waktu, coba lagi nanti.');
     } catch (_) {
-      throw const AppUpdateException('无法连接备用通道。');
+      throw const AppUpdateException('Tidak dapat terhubung ke saluran cadangan.');
     }
     if (response.statusCode != 200) {
-      throw AppUpdateException('备用通道返回 HTTP ${response.statusCode}。');
+      throw AppUpdateException('Saluran cadangan mengembalikan HTTP ${response.statusCode}.');
     }
     final entry = _firstAtomEntry(utf8.decode(response.bodyBytes));
     if (entry == null) {
-      throw const AppUpdateException('备用通道没有可解析的发布记录。');
+      throw const AppUpdateException('Saluran cadangan tidak memiliki catatan rilis yang dapat diurai.');
     }
     if (compareVersions(entry.$1, current) <= 0) return null;
     return AppUpdate(
@@ -366,7 +366,7 @@ class AppUpdateClient {
   }) async {
     final directory = await files.downloadDirectory();
     if (directory == null) {
-      throw const AppUpdateException('当前平台不支持应用内下载，请在发布页获取安装包。');
+      throw const AppUpdateException('Platform saat ini tidak mendukung unduhan dalam aplikasi, dapatkan paket instalasi di halaman rilis.');
     }
     final target = files.join(directory, asset.name);
     final partial = '$target.part';
@@ -392,7 +392,7 @@ class AppUpdateClient {
           lastError = error;
         }
       }
-      throw AppUpdateException('所有下载源均不可用：${lastError?.message ?? '未知错误'}');
+      throw AppUpdateException('Semua sumber unduhan tidak tersedia: ${lastError?.message ?? 'Kesalahan tidak diketahui'}');
     } catch (_) {
       try {
         await files.remove(partial);
@@ -428,12 +428,12 @@ class AppUpdateClient {
           .send(http.Request('GET', source))
           .timeout(const Duration(seconds: 15));
     } on TimeoutException {
-      throw const AppUpdateException('连接下载源超时。');
+      throw const AppUpdateException('Koneksi ke sumber unduhan kehabisan waktu.');
     } catch (error) {
-      throw AppUpdateException('无法连接下载源：$error');
+      throw AppUpdateException('Tidak dapat terhubung ke sumber unduhan: $error');
     }
     if (response.statusCode != 200) {
-      throw AppUpdateException('下载失败：HTTP ${response.statusCode}。');
+      throw AppUpdateException('Unduhan gagal: HTTP ${response.statusCode}.');
     }
     final total = response.contentLength;
     var received = 0;
@@ -443,7 +443,7 @@ class AppUpdateClient {
       partial,
       response.stream
           .handleError((Object error) {
-            throw AppUpdateException('下载中断：$error');
+            throw AppUpdateException('Unduhan terputus: $error');
           })
           .map((chunk) {
             if (isCancelled?.call() ?? false) {
@@ -465,21 +465,21 @@ class AppUpdateClient {
           .timeout(
             idleTimeout,
             onTimeout: (sink) {
-              sink.addError(const AppUpdateException('下载中断：长时间未收到数据。'));
+              sink.addError(const AppUpdateException('Unduhan terputus: lama tidak menerima data.'));
               sink.close();
             },
           ),
     );
     if (isCancelled?.call() ?? false) throw const UpdateDownloadCancelled();
     if (total != null && received != total) {
-      throw const AppUpdateException('下载不完整，请稍后重试。');
+      throw const AppUpdateException('Unduhan tidak lengkap, coba lagi nanti.');
     }
     final expected = asset.sha256;
     if (expected != null) {
       final digest = await files.sha256Of(partial);
       if (digest != expected) {
         // 公开代理属于第三方通道，校验失败视为该源内容不可信，换源重试。
-        throw const AppUpdateException('安装包校验失败（sha256 不一致）。');
+        throw const AppUpdateException('Verifikasi paket instalasi gagal (sha256 tidak cocok).');
       }
     }
     onProgress?.call(received, total);

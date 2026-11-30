@@ -27,13 +27,13 @@ class DesktopExportBackend implements ExportTargetBackend {
 
   @override
   String destinationSummary(String parentPath, String rootName) =>
-      '保存到 $parentPath${parentPath.isEmpty ? '' : '/'}$rootName';
+      'Simpan ke $parentPath${parentPath.isEmpty ? '' : '/'}$rootName';
 
   @override
-  String describeCompletion(String rootPath) => '素材已导出到 $rootPath';
+  String describeCompletion(String rootPath) => 'Materi sudah diekspor ke $rootPath';
 
   @override
-  String get openActionLabel => '打开文件夹';
+  String get openActionLabel => 'Buka folder';
 
   @override
   Future<String> createDirectory(String parentPath, String name) async {
@@ -48,7 +48,7 @@ class DesktopExportBackend implements ExportTargetBackend {
         .where((segment) => segment.trim().isNotEmpty)
         .map(sanitizeFileName)
         .toList();
-    if (segments.isEmpty) throw ArgumentError('导出目录名为空');
+    if (segments.isEmpty) throw ArgumentError('Nama direktori ekspor kosong');
     var current = parent;
     for (var i = 0; i < segments.length - 1; i++) {
       current = Directory(_join(current.path, segments[i]));
@@ -69,13 +69,13 @@ class DesktopExportBackend implements ExportTargetBackend {
   @override
   Future<void> writeFile(String relativePath, List<int> bytes) async {
     final root = _root;
-    if (root == null) throw StateError('尚未创建导出目录');
+    if (root == null) throw StateError('Direktori ekspor belum dibuat');
     final segments = relativePath
         .split('/')
         .where((segment) => segment.isNotEmpty)
         .map(sanitizeFileName)
         .toList();
-    if (segments.isEmpty) throw ArgumentError('导出文件路径为空');
+    if (segments.isEmpty) throw ArgumentError('Jalur file ekspor kosong');
     var path = root.path;
     for (var i = 0; i < segments.length - 1; i++) {
       path = _join(path, segments[i]);
@@ -109,7 +109,7 @@ class DesktopExportBackend implements ExportTargetBackend {
   @override
   Future<void> openResult() async {
     final root = _root;
-    if (root == null) throw StateError('尚未创建导出目录');
+    if (root == null) throw StateError('Direktori ekspor belum dibuat');
     final path = await root.resolveSymbolicLinks();
     if (Platform.isWindows) {
       await _startProcess('explorer.exe', ['/n,', path]);
@@ -118,7 +118,7 @@ class DesktopExportBackend implements ExportTargetBackend {
     } else if (Platform.isLinux) {
       await _startProcess('xdg-open', [path]);
     } else {
-      throw UnsupportedError('当前平台不支持打开导出目录');
+      throw UnsupportedError('Platform saat ini tidak mendukung membuka direktori ekspor');
     }
   }
 }

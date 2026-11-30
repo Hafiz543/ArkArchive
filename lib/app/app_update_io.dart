@@ -82,7 +82,7 @@ class UpdateFileStore {
   /// `app_update/install` 通道实现。
   Future<void> installApk(String path) async {
     if (!Platform.isAndroid) {
-      throw UnsupportedError('仅 Android 支持安装更新包。');
+      throw UnsupportedError('Hanya Android yang mendukung pemasangan paket update.');
     }
     await _installChannel.invokeMethod<void>('installApk', <String, Object?>{
       'path': path,

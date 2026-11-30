@@ -27,7 +27,7 @@ String resolveFxName(String raw, Map<String, dynamic> variables) {
   }
   value = value.toLowerCase();
   if (!RegExp(r'^[a-z0-9_-]+$').hasMatch(value)) {
-    throw FormatException('未解析或无效的特效名称：$raw');
+    throw FormatException('Nama efek tidak terurai atau tidak valid: $raw');
   }
   return value;
 }
@@ -45,10 +45,10 @@ class FxLoader {
         ? Uri.directory(normalized)
         : Uri.parse(normalized);
     if (!const ['asset', 'file', 'http', 'https'].contains(uri.scheme)) {
-      throw const FormatException('特效目录必须是 asset: URI、绝对目录或 HTTP(S) 地址');
+      throw const FormatException('Direktori efek harus berupa URI asset:, direktori absolut, atau alamat HTTP(S)');
     }
     if (uri.hasQuery || uri.hasFragment) {
-      throw const FormatException('特效目录不能包含查询或片段');
+      throw const FormatException('Direktori efek tidak boleh berisi query atau fragmen');
     }
     return uri.path.endsWith('/') ? uri : uri.replace(path: '${uri.path}/');
   }
@@ -65,7 +65,7 @@ class FxLoader {
 
   Future<FxAsset> load(String name) async {
     if (!RegExp(r'^[a-z0-9_-]+$').hasMatch(name)) {
-      throw const FormatException('无效特效名');
+      throw const FormatException('Nama efek tidak valid');
     }
     final candidates =
         root.scheme == 'asset' && root.path == '/assets/fx-runtime/'
@@ -83,7 +83,7 @@ class FxLoader {
       final json = jsonDecode(utf8.decode(description)) as Map<String, dynamic>;
       final asset = FxAsset.parse(json, base: base);
       if (asset.name != name) {
-        throw const FormatException('特效名称与目录不一致');
+        throw const FormatException('Nama efek tidak sesuai dengan direktori');
       }
       return asset;
     }

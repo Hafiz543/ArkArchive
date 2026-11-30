@@ -15,7 +15,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: '方舟档案室',
+    title: 'ArkArchive',
     debugShowCheckedModeBanner: false,
     theme: buildAppTheme(light: _lightTheme),
     home: StoryLauncher(

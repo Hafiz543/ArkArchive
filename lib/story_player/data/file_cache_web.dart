@@ -26,8 +26,8 @@ class FileCache {
 
   Future<String?> location() async => null;
   Future<void> setDirectory(String parentPath) async =>
-      throw UnsupportedError('浏览器不支持选择缓存目录');
-  Future<void> openDirectory() async => throw UnsupportedError('浏览器不支持打开缓存目录');
+      throw UnsupportedError('Browser tidak mendukung pemilihan direktori cache');
+  Future<void> openDirectory() async => throw UnsupportedError('Browser tidak mendukung membuka direktori cache');
 
   Future<int> size() async {
     var bytes = 0;

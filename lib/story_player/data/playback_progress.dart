@@ -34,7 +34,7 @@ class PlaybackProgress {
     final hash = json['scriptHash'];
     if (path is! String || path.isEmpty || hash is! String ||
         !RegExp(r'^[a-f0-9]{64}$').hasMatch(hash)) {
-      throw const FormatException('观看记录格式无效');
+      throw const FormatException('Format riwayat tontonan tidak valid');
     }
     return PlaybackProgress(
       path: path,

@@ -42,7 +42,7 @@ class StoryScript {
         continue;
       }
       final end = _closingBracket(text);
-      if (end < 0) throw FormatException('第 $line 行指令缺少 ]', raw);
+      if (end < 0) throw FormatException('Baris $line: perintah tidak memiliki ]', raw);
       final header = text.substring(1, end).trim();
       final tail = text.substring(end + 1).trim();
       if (RegExp(r'^name\s*=', caseSensitive: false).hasMatch(header)) {
@@ -56,7 +56,7 @@ class StoryScript {
           .trim()
           .toLowerCase();
       if (open >= 0 && !header.endsWith(')')) {
-        throw FormatException('第 $line 行指令缺少 )', raw);
+        throw FormatException('Baris $line: perintah tidak memiliki )', raw);
       }
       final args = open < 0
           ? <String, String>{}

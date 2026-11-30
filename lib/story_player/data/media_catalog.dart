@@ -323,7 +323,7 @@ class MediaCatalog {
     final base = characterBase(name);
     final art = character(name);
     if (art == null || base == null) {
-      if (warnOnMissing) warnings.add('第 $line 行：未找到立绘 $name');
+      if (warnOnMissing) warnings.add('Baris $line: ilustrasi karakter $name tidak ditemukan');
       return null;
     }
     return AssetRef(AssetKind.character, base, [
@@ -431,7 +431,7 @@ class MediaCatalog {
             }
             first ??= uri;
           } else {
-            warnings.add('未解析音频：${c.value(key)}');
+            warnings.add('Audio tidak terurai: ${c.value(key)}');
           }
         }
         if (files.isNotEmpty) {
@@ -447,7 +447,7 @@ class MediaCatalog {
       if (c.tag == 'video') {
         final uri = video(c.value('url'), c.value('res'));
         if (uri == null) {
-          warnings.add('第 ${c.line} 行：video 缺少 url 或 res 参数');
+          warnings.add('Baris ${c.line}: video tidak memiliki parameter url atau res');
         } else {
           // 无路径段的绝对地址（如 https://x?clip=1）用稳定标题兜底，
           // 不让准备阶段抛错。

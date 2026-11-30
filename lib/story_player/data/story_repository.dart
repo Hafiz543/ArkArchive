@@ -154,7 +154,7 @@ class StoryRepository {
     final values = parsed is Map ? parsed['text'] : null;
     final content = values is Map ? values['*'] : null;
     if (content is! String || content.isEmpty) {
-      throw const FormatException('PRTS 接口未返回页面内容');
+      throw const FormatException('Antarmuka PRTS tidak mengembalikan isi halaman');
     }
     return content;
   }
@@ -264,7 +264,7 @@ class StoryRepository {
     void Function(int, int)? onProgress,
   }) => store.runCacheDownload(
     () async {
-      if (_activeDownloads.contains(entry.path)) throw StateError('剧情正在缓存');
+      if (_activeDownloads.contains(entry.path)) throw StateError('Cerita sedang di-cache');
       _activeDownloads.add(entry.path);
       var completed = false;
       try {
@@ -274,7 +274,7 @@ class StoryRepository {
         if (!document.script.commands.any(
           (c) => c.tag == 'dialogue' || c.text.isNotEmpty,
         )) {
-          throw const FormatException('脚本中没有可播放内容');
+          throw const FormatException('Skrip tidak berisi konten yang bisa diputar');
         }
         final catalog = await _loadCacheCatalog();
         final warnings = <String>[];
@@ -343,7 +343,7 @@ class StoryRepository {
       );
       final script = page.querySelector('#datas_txt')?.text;
       if (script == null || script.trim().isEmpty) {
-        throw const FormatException('页面没有 #datas_txt 剧情脚本');
+        throw const FormatException('Halaman tidak memiliki skrip cerita #datas_txt');
       }
       return StoryDocument(
         title:
@@ -354,7 +354,7 @@ class StoryRepository {
       );
     }
     if (text.trimLeft().startsWith('<')) {
-      throw const FormatException('地址返回了 HTML，请提供原始 .txt 地址或 PRTS 剧情页');
+      throw const FormatException('Alamat mengembalikan HTML, berikan alamat .txt asli atau halaman cerita PRTS');
     }
     return StoryDocument(
       title: title ?? uri.pathSegments.last,
@@ -399,7 +399,7 @@ class StoryRepository {
           return _parseDocument(uri, bytes, title: entry.title);
         }
       }
-      throw const FormatException('离线剧情脚本缺失，请重新缓存该剧情');
+      throw const FormatException('Skrip cerita offline tidak ada, cache ulang cerita ini');
     }
     final (_, document) = await _loadEntryDocument(entry);
     return document;
@@ -488,7 +488,7 @@ class StoryRepository {
               .any((th) => th.text.trim() == '活动剧情一览'),
         )
         .firstOrNull;
-    if (table == null) throw const FormatException('未找到活动剧情一览');
+    if (table == null) throw const FormatException('Daftar cerita event tidak ditemukan');
     final groups = <StoryGroup>[];
     String? section;
     var remaining = 0;
@@ -532,7 +532,7 @@ class StoryRepository {
       if (remaining > 0) remaining--;
       if (remaining == 0) section = null;
     }
-    if (groups.isEmpty) throw const FormatException('活动剧情一览没有玩法剧情');
+    if (groups.isEmpty) throw const FormatException('Daftar cerita event tidak memiliki cerita gameplay');
     return groups;
   }
 

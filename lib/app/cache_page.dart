@@ -100,7 +100,7 @@ class _CachePageState extends State<CachePage> {
       }
     }
     if (ungrouped.isNotEmpty) {
-      offlineGroups.add(StoryGroup('其他离线剧情', ungrouped.values.toList()));
+      offlineGroups.add(StoryGroup('Cerita Offline Lainnya', ungrouped.values.toList()));
     }
     final entries = _activity == null
         ? widget.cached
@@ -140,20 +140,20 @@ class _CachePageState extends State<CachePage> {
           children: [
             ArchivePageHeader(
               key: const Key('cache-header'),
-              title: _activity?.name ?? '离线与缓存',
+              title: _activity?.name ?? 'Offline & Cache',
               subtitle: _activity == null
-                  ? '${widget.cached.length} 幕已缓存${pending.isEmpty ? '' : ' · ${pending.length} 项下载任务'}'
-                  : '已缓存 ${entries.length} 幕',
+                  ? '${widget.cached.length} cerita tersimpan${pending.isEmpty ? '' : ' · ${pending.length} tugas unduhan'}'
+                  : '${entries.length} cerita tersimpan',
               leading: _activity == null
                   ? widget.onBack == null
                         ? null
                         : IconButton(
-                            tooltip: '返回',
+                            tooltip: 'Kembali',
                             onPressed: widget.onBack,
                             icon: const Icon(Icons.arrow_back, size: 22),
                           )
                   : IconButton(
-                      tooltip: '返回离线与缓存',
+                      tooltip: 'Kembali ke Offline & Cache',
                       onPressed: _leaveActivity,
                       icon: const Icon(Icons.arrow_back, size: 22),
                     ),
@@ -166,7 +166,7 @@ class _CachePageState extends State<CachePage> {
                               _managing = !_managing;
                               _selectedOffline.clear();
                             }),
-                      child: Text(_managing ? '取消选择' : '批量管理'),
+                      child: Text(_managing ? 'Batalkan Pilihan' : 'Kelola Massal'),
                     ),
               bottom: _managing && entries.isNotEmpty
                   ? Wrap(
@@ -188,8 +188,8 @@ class _CachePageState extends State<CachePage> {
                                 }),
                           child: Text(
                             _selectedOffline.length == entries.length
-                                ? '取消全选'
-                                : '全选',
+                                ? 'Batalkan Semua Pilihan'
+                                : 'Pilih Semua',
                           ),
                         ),
                         OutlinedButton.icon(
@@ -208,7 +208,7 @@ class _CachePageState extends State<CachePage> {
                                       .toList(),
                                 ),
                           icon: const Icon(Icons.delete_outline, size: 18),
-                          label: Text('删除选中 (${_selectedOffline.length})'),
+                          label: Text('Hapus yang Dipilih (${_selectedOffline.length})'),
                         ),
                       ],
                     )
@@ -231,11 +231,11 @@ class _CachePageState extends State<CachePage> {
                                 value: widget.total == 0
                                     ? null
                                     : (progress / widget.total).clamp(0, 1),
-                                semanticsLabel: '缓存总进度',
+                                semanticsLabel: 'Progres Total Cache',
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                '已处理 ${widget.done} / ${widget.total} 幕',
+                                'Diproses ${widget.done} / ${widget.total} cerita',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.of(context).subtext,
@@ -271,12 +271,12 @@ class _CachePageState extends State<CachePage> {
                       hasScrollBody: false,
                       child: ArchiveEmpty(
                         icon: Icons.download_for_offline_outlined,
-                        title: widget.loading ? '正在读取离线档案' : '暂无离线档案',
+                        title: widget.loading ? 'Sedang membaca arsip offline' : 'Belum ada arsip offline',
                         message: widget.loading
-                            ? '正在读取本地缓存记录。'
+                            ? 'Sedang membaca catatan cache lokal.'
                             : _activity == null
-                            ? '在剧情馆进入篇章，选择需要离线阅读的剧情。'
-                            : '这个篇章的缓存已全部删除。',
+                            ? 'Masuk ke chapter di Perpustakaan Cerita, pilih cerita yang ingin dibaca offline.'
+                            : 'Cache chapter ini sudah dihapus semua.',
                         action: _activity != null
                             ? null
                             : OutlinedButton.icon(
@@ -285,7 +285,7 @@ class _CachePageState extends State<CachePage> {
                                   Icons.library_books_outlined,
                                   size: 18,
                                 ),
-                                label: const Text('前往剧情馆'),
+                                label: const Text('Ke Perpustakaan Cerita'),
                               ),
                       ),
                     )
@@ -327,7 +327,7 @@ class _CachePageState extends State<CachePage> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         title: Text(group.name, style: const TextStyle(fontSize: 15)),
         subtitle: Text(
-          '已缓存 ${group.entries.length} 幕',
+          '${group.entries.length} cerita tersimpan',
           style: TextStyle(fontSize: 12, color: AppColors.of(context).subtext),
         ),
         trailing: const Icon(Icons.chevron_right, size: 20),
@@ -347,10 +347,10 @@ class _CachePageState extends State<CachePage> {
         job.status == CacheJobStatus.downloading ||
         job.status == CacheJobStatus.paused;
     final status = switch (job.status) {
-      CacheJobStatus.waiting => '等待中',
-      CacheJobStatus.paused => '已暂停',
-      CacheJobStatus.failed => '下载失败：${job.error ?? '请重试'}',
-      _ => job.total == 0 ? '准备中' : '${job.done} / ${job.total}',
+      CacheJobStatus.waiting => 'Menunggu',
+      CacheJobStatus.paused => 'Dijeda',
+      CacheJobStatus.failed => 'Unduhan gagal: ${job.error ?? 'Coba lagi'}',
+      _ => job.total == 0 ? 'Mempersiapkan' : '${job.done} / ${job.total}',
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -370,7 +370,7 @@ class _CachePageState extends State<CachePage> {
                 if (active)
                   IconButton(
                     tooltip:
-                        '${job.control.paused ? '恢复' : '暂停'} ${entry.title}',
+                        '${job.control.paused ? 'Lanjutkan' : 'Jeda'} ${entry.title}',
                     onPressed: () => widget.onToggleJob(job),
                     icon: Icon(
                       job.control.paused ? Icons.play_arrow : Icons.pause,
@@ -378,12 +378,12 @@ class _CachePageState extends State<CachePage> {
                   ),
                 if (job.status == CacheJobStatus.failed)
                   IconButton(
-                    tooltip: '重试失败任务',
+                    tooltip: 'Coba lagi tugas yang gagal',
                     onPressed: () => widget.onRetry(job),
                     icon: const Icon(Icons.refresh),
                   ),
                 IconButton(
-                  tooltip: '删除任务 ${entry.title}',
+                  tooltip: 'Hapus tugas ${entry.title}',
                   onPressed: () => widget.onRemoveJob(job),
                   icon: const Icon(Icons.close, size: 20),
                 ),
@@ -394,7 +394,7 @@ class _CachePageState extends State<CachePage> {
               value: job.total == 0
                   ? (job.status == CacheJobStatus.downloading ? null : 0)
                   : (job.done / job.total).clamp(0, 1),
-              semanticsLabel: '${entry.title} 缓存进度',
+              semanticsLabel: 'Progres cache ${entry.title}',
             ),
             const SizedBox(height: 8),
             AnimatedDefaultTextStyle(
@@ -425,7 +425,7 @@ class _CachePageState extends State<CachePage> {
           if (_managing)
             Checkbox(
               value: _selectedOffline.contains(entry.path),
-              semanticLabel: '选择离线剧情 ${entry.title}',
+              semanticLabel: 'Pilih cerita offline ${entry.title}',
               onChanged: widget.deleting || widget.exporting
                   ? null
                   : (selected) => setState(() {
@@ -444,14 +444,14 @@ class _CachePageState extends State<CachePage> {
                 children: [
                   if (widget.progressPaths.contains(entry.path)) ...[
                     ArchiveTag(
-                      '继续观看',
+                      'Lanjutkan Menonton',
                       key: ValueKey('continue-${entry.path}'),
                       color: AppColors.of(context).yellow,
                     ),
                     const SizedBox(height: 8),
                   ] else if (widget.completedPaths.contains(entry.path)) ...[
                     ArchiveTag(
-                      '已看完',
+                      'Sudah selesai ditonton',
                       key: ValueKey('completed-${entry.path}'),
                       color: AppColors.of(context).green,
                     ),
@@ -467,13 +467,13 @@ class _CachePageState extends State<CachePage> {
           ),
           if (!_managing) ...[
             IconButton(
-              tooltip: '播放 ${entry.title}',
+              tooltip: 'Putar ${entry.title}',
               // 下载任务在后台继续执行，已缓存剧情随时可以播放。
               onPressed: widget.deleting ? null : () => widget.onOpen(entry),
               icon: const Icon(Icons.play_arrow),
             ),
             IconButton(
-              tooltip: '删除缓存 ${entry.title}',
+              tooltip: 'Hapus cache ${entry.title}',
               onPressed: widget.deleting || widget.exporting
                   ? null
                   : () => widget.onDeleteCached([entry]),

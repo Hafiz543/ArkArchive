@@ -101,7 +101,7 @@ class _SettingsPageState extends State<SettingsPage> {
   int? _category;
   late PlaybackSettings _settings = widget.settings;
   bool _checking = false;
-  String _indexStatus = '未检测', _assetStatus = '未检测';
+  String _indexStatus = 'Belum dideteksi', _assetStatus = 'Belum dideteksi';
   _UpdatePhase _updatePhase = _UpdatePhase.idle;
   AppUpdate? _update;
   String? _updateError;
@@ -139,13 +139,13 @@ class _SettingsPageState extends State<SettingsPage> {
     if (probe == null || _checking) return;
     setState(() {
       _checking = true;
-      _indexStatus = _assetStatus = '检测中';
+      _indexStatus = _assetStatus = 'Mendeteksi';
     });
     Future<String> check(Uri uri) async {
       try {
-        return await probe(uri) ? '连接成功' : '连接失败';
+        return await probe(uri) ? 'Terhubung' : 'Gagal terhubung';
       } catch (_) {
-        return '连接失败';
+        return 'Gagal terhubung';
       }
     }
 
@@ -179,10 +179,10 @@ class _SettingsPageState extends State<SettingsPage> {
     child: LayoutBuilder(
       builder: (context, constraints) {
         const categories = [
-          (Icons.tune, '基础设置', '主题、音量与播放速度'),
-          (Icons.storage_outlined, '缓存设置', '缓存占用、下载并发与本地文件'),
-          (Icons.public, '网络设置', '检查剧情与素材连接'),
-          (Icons.info_outline, '关于', '版本、更新与开源信息'),
+          (Icons.tune, 'Pengaturan Dasar', 'Tema, volume, dan kecepatan putar'),
+          (Icons.storage_outlined, 'Pengaturan Cache', 'Penggunaan cache, unduhan bersamaan & file lokal'),
+          (Icons.public, 'Pengaturan Jaringan', 'Periksa koneksi cerita & aset'),
+          (Icons.info_outline, 'Tentang', 'Versi, update & info open source'),
         ];
         final wide = constraints.maxWidth >= 880;
         final content = switch (_category) {
@@ -234,11 +234,11 @@ class _SettingsPageState extends State<SettingsPage> {
               ArchivePageHeader(
                 key: const Key('settings-header'),
                 maxWidth: 900,
-                title: _category == null ? '系统设置' : categories[_category!].$2,
+                title: _category == null ? 'Pengaturan Sistem' : categories[_category!].$2,
                 leading: _category == null
                     ? null
                     : IconButton(
-                        tooltip: '返回设置分类',
+                        tooltip: 'Kembali ke kategori pengaturan',
                         onPressed: () => setState(() => _category = null),
                         icon: const Icon(Icons.arrow_back, size: 22),
                       ),
@@ -278,15 +278,15 @@ class _SettingsPageState extends State<SettingsPage> {
     SwitchListTile(
       key: const ValueKey('setting-light-theme'),
       contentPadding: EdgeInsets.zero,
-      title: const Text('明亮色主题'),
-      subtitle: const Text('关闭时使用方舟风格暗色主题'),
+      title: const Text('Tema terang'),
+      subtitle: const Text('Saat mati, gunakan tema gelap bergaya Ark'),
       value: _settings.lightTheme,
       onChanged: (value) =>
           _changeSettings(_settings.copyWith(lightTheme: value)),
     ),
     const Divider(height: 20),
     _slider(
-      '主音量',
+      'Volume Utama',
       _settings.master * 100,
       0,
       100,
@@ -295,7 +295,7 @@ class _SettingsPageState extends State<SettingsPage> {
       divisions: 100,
     ),
     _slider(
-      '背景音乐 BGM',
+      'Musik Latar (BGM)',
       _settings.bgm * 100,
       0,
       100,
@@ -304,7 +304,7 @@ class _SettingsPageState extends State<SettingsPage> {
       divisions: 100,
     ),
     _slider(
-      '音效与环境 SFX',
+      'Efek Suara & Suasana (SFX)',
       _settings.sfx * 100,
       0,
       100,
@@ -314,16 +314,16 @@ class _SettingsPageState extends State<SettingsPage> {
     ),
     const Divider(height: 20),
     _slider(
-      '自动播放等待',
+      'Jeda autoplay',
       _settings.autoDelay,
       1,
       5,
-      '${_settings.autoDelay.round()} 秒',
+      '${_settings.autoDelay.round()} detik',
       (v) => _changeSettings(_settings.copyWith(autoDelay: v)),
       divisions: 4,
     ),
     _slider(
-      '逐字出字间隔',
+      'Interval tampil per huruf',
       _settings.typingMs,
       10,
       80,
@@ -338,7 +338,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ListTile(
         contentPadding: EdgeInsets.zero,
         leading: const Icon(Icons.download_outlined),
-        title: const Text('离线与缓存'),
+        title: const Text('Offline & Cache'),
         trailing: const Icon(Icons.chevron_right),
         onTap: widget.onOpenCache,
       ),
@@ -348,9 +348,9 @@ class _SettingsPageState extends State<SettingsPage> {
       SwitchListTile(
         key: const ValueKey('setting-移动数据缓存提示'),
         contentPadding: EdgeInsets.zero,
-        title: const Text('移动数据缓存提示', style: TextStyle(fontSize: 13)),
+        title: const Text('Peringatan cache data seluler', style: TextStyle(fontSize: 13)),
         subtitle: Text(
-          '关闭后，使用移动数据缓存前不再弹窗确认。',
+          'Setelah dimatikan, tidak ada lagi pop-up konfirmasi sebelum memakai data seluler untuk cache.',
           style: TextStyle(fontSize: 12, color: AppColors.of(context).subtext),
         ),
         value: widget.mobileDataPrompt,
@@ -360,19 +360,19 @@ class _SettingsPageState extends State<SettingsPage> {
     ],
     Text(
       widget.cacheBytes == null
-          ? '缓存占用：无法读取'
-          : '缓存占用：${(widget.cacheBytes! / 1048576).toStringAsFixed(1)} MB',
+          ? 'Penggunaan cache: tidak dapat dibaca'
+          : 'Penggunaan cache: ${(widget.cacheBytes! / 1048576).toStringAsFixed(1)} MB',
       style: TextStyle(fontSize: 12, color: AppColors.of(context).muted),
     ),
     if (widget.isDesktop) ...[
       const Divider(height: 20),
       Text(
-        '本地媒体缓存目录',
+        'Direktori cache media lokal',
         style: TextStyle(fontSize: 13, color: AppColors.of(context).text),
       ),
       const SizedBox(height: 8),
       SelectableText(
-        widget.cacheLocation ?? '无法读取',
+        widget.cacheLocation ?? 'Tidak dapat dibaca',
         style: TextStyle(fontSize: 12, color: AppColors.of(context).muted),
       ),
       const SizedBox(height: 8),
@@ -383,26 +383,26 @@ class _SettingsPageState extends State<SettingsPage> {
           OutlinedButton.icon(
             onPressed: widget.directoryBusy ? null : widget.onOpenDirectory,
             icon: const Icon(Icons.folder_open, size: 16),
-            label: const Text('打开目录'),
+            label: const Text('Buka Direktori'),
           ),
           OutlinedButton.icon(
             onPressed: widget.directoryBusy ? null : widget.onMoveDirectory,
             icon: const Icon(Icons.drive_file_move_outline, size: 16),
-            label: const Text('更改目录'),
+            label: const Text('Ubah Direktori'),
           ),
         ],
       ),
       if (defaultTargetPlatform == TargetPlatform.windows) ...[
         const SizedBox(height: 6),
         Text(
-          '路径不能包含中文：Windows 上中文路径会导致音频无法播放。',
+          'Jalur tidak boleh mengandung karakter Cina: jalur Cina di Windows menyebabkan audio tidak dapat diputar.',
           style: TextStyle(fontSize: 12, color: AppColors.of(context).yellow),
         ),
       ],
     ],
     const SizedBox(height: 8),
     _slider(
-      '并发下载数',
+      'Jumlah unduhan bersamaan',
       widget.concurrency.toDouble(),
       1,
       8,
@@ -423,21 +423,21 @@ class _SettingsPageState extends State<SettingsPage> {
         color: AppColors.of(context).danger,
       ),
       label: Text(
-        '清空素材缓存',
+        'Kosongkan cache aset',
         style: TextStyle(color: AppColors.of(context).danger),
       ),
     ),
   ]);
 
   Widget _network() => _section([
-    _statusRow('剧情索引', 'torappu.prts.wiki', _indexStatus),
+    _statusRow('Indeks Cerita', 'torappu.prts.wiki', _indexStatus),
     const SizedBox(height: 14),
-    _statusRow('素材分发节点', 'torappu.prts.wiki/assets', _assetStatus),
+    _statusRow('Node distribusi aset', 'torappu.prts.wiki/assets', _assetStatus),
     const SizedBox(height: 14),
     OutlinedButton.icon(
       onPressed: _checking || widget.probe == null ? null : _diagnose,
       icon: const Icon(Icons.network_check, size: 18),
-      label: const Text('重新检测'),
+      label: const Text('Deteksi Ulang'),
     ),
   ]);
 
@@ -506,9 +506,9 @@ class _SettingsPageState extends State<SettingsPage> {
           }
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(_androidInApp ? '安装包已下载完成。' : '更新已保存到 $path'),
+              content: Text(_androidInApp ? 'Paket instalasi sudah selesai diunduh.' : 'Update telah disimpan ke $path'),
               action: SnackBarAction(
-                label: _androidInApp ? '安装' : '打开所在文件夹',
+                label: _androidInApp ? 'Instal' : 'Buka folder tempat file',
                 onPressed: () => _androidInApp
                     ? _installUpdateFile(path)
                     : _revealUpdateFile(path),
@@ -520,7 +520,7 @@ class _SettingsPageState extends State<SettingsPage> {
           if (mounted) {
             setState(() {
               download.error = error is UpdateDownloadCancelled
-                  ? '已取消下载。'
+                  ? 'Unduhan dibatalkan.'
                   : '$error';
             });
           }
@@ -562,7 +562,7 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('无法启动安装：$error')));
+          .showSnackBar(SnackBar(content: Text('Tidak dapat memulai instalasi: $error')));
     }
   }
 
@@ -572,7 +572,7 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('无法运行安装程序：$error')));
+          .showSnackBar(SnackBar(content: Text('Tidak dapat menjalankan installer: $error')));
     }
   }
 
@@ -582,7 +582,7 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('无法打开所在文件夹：$error')));
+            .showSnackBar(SnackBar(content: Text('Tidak dapat membuka folder tempat file: $error')));
       }
     }
   }
@@ -605,12 +605,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    '方舟档案室',
+                    'ArkArchive',
                     style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '明日方舟剧情离线播放器',
+                    'Pemutar cerita Arknights offline',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.of(context).subtext,
@@ -620,7 +620,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   Row(
                     children: [
                       Text(
-                        '版本',
+                        'Versi',
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.of(context).muted,
@@ -630,7 +630,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       Text(
                         key: const ValueKey('about-version'),
                         widget.appVersion == null
-                            ? '无法读取'
+                            ? 'Tidak dapat dibaca'
                             : 'v${widget.appVersion}',
                         style: TextStyle(
                           fontFamily: AppTypography.bender,
@@ -664,7 +664,7 @@ class _SettingsPageState extends State<SettingsPage> {
       children: [
         Row(
           children: [
-            const Expanded(child: Text('应用更新', style: TextStyle(fontSize: 15))),
+            const Expanded(child: Text('Update Aplikasi', style: TextStyle(fontSize: 15))),
             OutlinedButton.icon(
               key: const ValueKey('about-check-update'),
               onPressed:
@@ -679,7 +679,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     )
                   : const Icon(Icons.update_outlined, size: 18),
               label: Text(
-                _updatePhase == _UpdatePhase.checking ? '正在检查…' : '检查更新',
+                _updatePhase == _UpdatePhase.checking ? 'Memeriksa…' : 'Periksa Update',
               ),
             ),
           ],
@@ -688,8 +688,8 @@ class _SettingsPageState extends State<SettingsPage> {
         switch (_updatePhase) {
           _UpdatePhase.idle => Text(
             widget.update == null
-                ? '此构建未接入更新检查。'
-                : '检查 GitHub 上的最新发布版本，应用内下载并显示进度、速度与剩余时间。',
+                ? 'Build ini tidak terhubung ke pemeriksaan update.'
+                : 'Periksa rilis terbaru di GitHub, unduh di dalam aplikasi dengan progres, kecepatan, dan sisa waktu.',
             style: TextStyle(
               fontSize: 12,
               color: AppColors.of(context).subtext,
@@ -704,7 +704,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               SizedBox(width: 10),
               Text(
-                '正在检查更新…',
+                'Memeriksa update…',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.of(context).subtext,
@@ -722,7 +722,7 @@ class _SettingsPageState extends State<SettingsPage> {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '已是最新版本。',
+                  'Sudah versi terbaru.',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.of(context).secondary,
@@ -741,7 +741,7 @@ class _SettingsPageState extends State<SettingsPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '检查更新失败：$_updateError',
+                  'Gagal memeriksa update: $_updateError',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.of(context).danger,
@@ -770,7 +770,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             const SizedBox(width: 8),
             Text(
-              '发现新版本',
+              'Versi baru ditemukan',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -833,7 +833,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (asset == null) {
       return [
         Text(
-          '当前平台没有可自动匹配的安装包，请在发布页面查看全部文件。',
+          'Platform saat ini tidak memiliki paket instalasi yang cocok otomatis, lihat semua file di halaman rilis.',
           style: TextStyle(fontSize: 12, color: AppColors.of(context).subtext),
         ),
         const SizedBox(height: 12),
@@ -843,14 +843,14 @@ class _SettingsPageState extends State<SettingsPage> {
               ? null
               : () => widget.onOpenLink!(update.pageUri),
           icon: const Icon(Icons.open_in_new, size: 16),
-          label: const Text('打开发布页面'),
+          label: const Text('Buka Halaman Rilis'),
         ),
       ];
     }
     return [
       if (defaultTargetPlatform == TargetPlatform.android) ...[
         Text(
-          '已自动匹配设备架构，直接下载安装即可。',
+          'Arsitektur perangkat sudah cocok otomatis, langsung unduh dan instal.',
           style: TextStyle(fontSize: 11, color: AppColors.of(context).muted),
         ),
         const SizedBox(height: 8),
@@ -957,7 +957,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(width: 7),
                 Expanded(
                   child: Text(
-                    _androidInApp ? '已下载安装包' : '已保存到下载目录',
+                    _androidInApp ? 'Paket instalasi sudah diunduh' : 'Tersimpan di direktori unduhan',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.of(context).secondary,
@@ -968,7 +968,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   TextButton(
                     key: ValueKey('about-install-${asset.name}'),
                     onPressed: () => _installUpdateFile(saved),
-                    child: const Text('安装'),
+                    child: const Text('Instal'),
                   )
                 else if (!kIsWeb &&
                     defaultTargetPlatform == TargetPlatform.windows &&
@@ -976,12 +976,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   TextButton(
                     key: ValueKey('about-run-installer-${asset.name}'),
                     onPressed: () => _runInstaller(saved),
-                    child: const Text('运行安装程序'),
+                    child: const Text('Jalankan installer'),
                   ),
                 if (!_androidInApp)
                   TextButton(
                     onPressed: () => _revealUpdateFile(saved),
-                    child: const Text('打开所在文件夹'),
+                    child: const Text('Buka folder tempat file'),
                   ),
               ],
             )
@@ -1005,7 +1005,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 TextButton(
                   onPressed: inApp ? () => _startAssetDownload(asset) : null,
-                  child: const Text('重新下载'),
+                  child: const Text('Unduh Ulang'),
                 ),
               ],
             )
@@ -1030,14 +1030,14 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     TextButton(
                       onPressed: () => _cancelAssetDownload(download),
-                      child: const Text('取消'),
+                      child: const Text('Batal'),
                     ),
                   ],
                 ),
                 if (download.sourceHost != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    '下载源 ${download.sourceHost} · 失败自动换源',
+                    'Sumber unduhan ${download.sourceHost} · otomatis ganti sumber jika gagal',
                     style: TextStyle(
                       fontSize: 10,
                       color: AppColors.of(context).muted,
@@ -1052,8 +1052,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 Expanded(
                   child: Text(
                     inApp
-                        ? (_androidInApp ? '下载安装包到本机' : '保存到系统下载目录')
-                        : '通过系统浏览器下载',
+                        ? (_androidInApp ? 'Unduh paket instalasi ke perangkat ini' : 'Simpan ke direktori unduhan sistem')
+                        : 'Unduh lewat browser sistem',
                     style: TextStyle(
                       fontSize: 11,
                       color: AppColors.of(context).muted,
@@ -1069,7 +1069,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     inApp ? Icons.download_outlined : Icons.open_in_new,
                     size: 16,
                   ),
-                  label: const Text('下载'),
+                  label: const Text('Unduh'),
                 ),
               ],
             ),
@@ -1087,7 +1087,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final total = download.total;
     final buffer = StringBuffer(
       total == null || total <= 0
-          ? '${_formatBytes(download.received)} / 未知'
+          ? '${_formatBytes(download.received)} / tidak diketahui'
           : '${_formatBytes(download.received)} / ${_formatBytes(total)}'
                 ' · ${(download.received * 100 / total).round()}%',
     );
@@ -1096,7 +1096,7 @@ class _SettingsPageState extends State<SettingsPage> {
       buffer.write(' · ${_formatSpeed(speed)}');
       if (total != null && total > download.received) {
         buffer.write(
-          ' · 剩余 ${_formatDuration((total - download.received) / speed)}',
+          ' · Sisa ${_formatDuration((total - download.received) / speed)}',
         );
       }
     }
@@ -1124,22 +1124,22 @@ class _SettingsPageState extends State<SettingsPage> {
       children: [
         _aboutLinkTile(
           Icons.home_work_outlined,
-          '项目主页',
-          'GitHub 仓库与源码',
+          'Beranda Proyek',
+          'Repositori & kode sumber GitHub',
           AppUpdateLinks.project,
         ),
         const Divider(height: 1, indent: 16, endIndent: 16),
         _aboutLinkTile(
           Icons.bug_report_outlined,
-          '问题反馈',
-          '在 GitHub Issues 提交问题',
+          'Laporkan Masalah',
+          'Kirim masalah lewat GitHub Issues',
           AppUpdateLinks.issues,
         ),
         const Divider(height: 1, indent: 16, endIndent: 16),
         _aboutLinkTile(
           Icons.history_outlined,
-          '更新日志',
-          '查看全部发布说明',
+          'Catatan Update',
+          'Lihat semua catatan rilis',
           AppUpdateLinks.releases,
         ),
       ],
@@ -1172,12 +1172,12 @@ class _SettingsPageState extends State<SettingsPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('数据来源与声明', style: TextStyle(fontSize: 15)),
+        const Text('Sumber Data & Pernyataan', style: TextStyle(fontSize: 15)),
         const SizedBox(height: 10),
         Text(
-          '剧情脚本、目录索引与多媒体素材来自 PRTS Wiki（torappu.prts.wiki）'
-          '与 Kengxxiao/ArknightsGameData 等社区解包项目，'
-          '相关内容版权归鹰角网络所有。',
+          'Skrip cerita, indeks daftar, dan aset multimedia berasal dari PRTS Wiki (torappu.prts.wiki)'
+          'dan proyek unpack komunitas seperti Kengxxiao/ArknightsGameData,'
+          'hak cipta konten terkait milik Hypergryph.',
           style: TextStyle(
             fontSize: 12,
             color: AppColors.of(context).secondary,
@@ -1186,8 +1186,8 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 8),
         Text(
-          '本应用为社区非官方作品，与鹰角网络无关联，仅用于离线浏览剧情演出，'
-          '请勿用于任何商业用途。',
+          'Aplikasi ini adalah karya komunitas non-resmi, tidak berafiliasi dengan Hypergryph, hanya untuk menonton cerita secara offline,'
+          'dilarang digunakan untuk keperluan komersial.',
           style: TextStyle(
             fontSize: 12,
             color: AppColors.of(context).secondary,

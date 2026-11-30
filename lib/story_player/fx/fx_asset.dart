@@ -16,7 +16,7 @@ class FxAsset {
   });
 
   factory FxAsset.parse(Map<String, dynamic> json, {Uri? base}) {
-    if (json['version'] != 1) throw const FormatException('不支持的特效版本');
+    if (json['version'] != 1) throw const FormatException('Versi efek tidak didukung');
     final name = json['name'] as String;
     final emitters = (json['emitters'] as List)
         .map((e) => FxEmitterSpec(e as Map<String, dynamic>))
@@ -32,15 +32,15 @@ class FxAsset {
                 color.length != 4 ||
                 color.any((v) => v is! num || !v.isFinite || v < 0 || v > 1),
           )) {
-        throw const FormatException('屏幕遮罩颜色应为 0 到 1 的 RGBA');
+        throw const FormatException('Warna masker layar harus RGBA 0 sampai 1');
       }
     }
     if ((emitters.isEmpty && screenEffect.isEmpty) || emitters.length > 64) {
-      throw const FormatException('特效发射器数量无效');
+      throw const FormatException('Jumlah emitter efek tidak valid');
     }
     final stageScale = json['stageScale'] ?? 1;
     if (stageScale is! num || !stageScale.isFinite || stageScale <= 0) {
-      throw const FormatException('特效舞台缩放必须为正数');
+      throw const FormatException('Skala panggung efek harus positif');
     }
     return FxAsset(
       name,
@@ -134,13 +134,13 @@ class FxEmitterSpec {
                 p.length != 2 ||
                 p.any((v) => v is! num || !v.isFinite),
           )) {
-        throw const FormatException('粒子发射投影无效');
+        throw const FormatException('Proyeksi emisi partikel tidak valid');
       }
       final dimensions = shape['scale'];
       if (dimensions is! List ||
           dimensions.length != 3 ||
           dimensions.any((v) => v is! num || !v.isFinite)) {
-        throw const FormatException('三维发射形状尺寸无效');
+        throw const FormatException('Ukuran bentuk emisi 3D tidak valid');
       }
     }
     if (transform3D != null &&
@@ -148,10 +148,10 @@ class FxEmitterSpec {
             transform3D!.any(
               (p) => p.length != 3 || p.any((v) => !v.isFinite),
             ))) {
-      throw const FormatException('特效三维变换无效');
+      throw const FormatException('Transformasi 3D efek tidak valid');
     }
     if (!RegExp(r'^[a-zA-Z0-9_-]+\.png$').hasMatch(texture)) {
-      throw const FormatException('特效贴图文件名无效');
+      throw const FormatException('Nama file tekstur efek tidak valid');
     }
     if (!const [1, 5].contains(fxNumber(material['srcBlend'], 5).toInt()) ||
         !const [
@@ -159,12 +159,12 @@ class FxEmitterSpec {
           1,
           10,
         ].contains(fxNumber(material['dstBlend'], 10).toInt())) {
-      throw const FormatException('不支持的特效材质混合方式');
+      throw const FormatException('Mode pencampuran material efek tidak didukung');
     }
     final tiles = uv['tiles'] as List? ?? const [1, 1];
     if (tiles.length != 2 ||
         tiles.any((v) => fxNumber(v) < 1 || fxNumber(v) > 16)) {
-      throw const FormatException('特效贴图网格无效');
+      throw const FormatException('Grid tekstur efek tidak valid');
     }
     final frames = material['frames'] as Map?;
     if (frames != null &&
@@ -187,7 +187,7 @@ class FxEmitterSpec {
                     (fxNumber(frames['count']) / fxNumber(frames['columns']))
                         .ceil() >
                 8192)) {
-      throw const FormatException('特效材质图集无效');
+      throw const FormatException('Atlas material efek tidak valid');
     }
   }
 
@@ -242,7 +242,7 @@ class FxEmitterAnimation {
           (frame) =>
               frame.length != width || frame.any((value) => !value.isFinite),
         )) {
-      throw const FormatException('特效动画帧无效');
+      throw const FormatException('Frame animasi efek tidak valid');
     }
   }
 
@@ -289,7 +289,7 @@ class FxMesh {
               c.any((v) => !finiteNumber(v) || v < 0 || v > 255 || v % 1 != 0),
         ) ||
         (j['indices'] as List).any((v) => !finiteNumber(v) || v % 1 != 0)) {
-      throw const FormatException('特效网格属性无效');
+      throw const FormatException('Properti grid efek tidak valid');
     }
     if (positions.isEmpty ||
         positions.length > 4096 ||
@@ -300,7 +300,7 @@ class FxMesh {
         indices.length > 24576 ||
         indices.length % 3 != 0 ||
         indices.any((i) => i < 0 || i >= positions.length)) {
-      throw const FormatException('特效网格无效');
+      throw const FormatException('Grid efek tidak valid');
     }
   }
   final List<List<double>> positions;
@@ -322,7 +322,7 @@ class FxBurst {
         interval < 0 ||
         probability < 0 ||
         probability > 1) {
-      throw const FormatException('特效瞬时发射无效');
+      throw const FormatException('Emisi instan efek tidak valid');
     }
   }
   final double time, interval, probability;
@@ -336,7 +336,7 @@ class FxLimitVelocity {
     : magnitude = FxRange.parse(j['magnitude']),
       dampen = fxNumber(j['dampen']) {
     if (!dampen.isFinite || dampen < 0 || dampen > 1) {
-      throw const FormatException('特效限速阻尼无效');
+      throw const FormatException('Damping batas kecepatan efek tidak valid');
     }
   }
   final FxRange magnitude;

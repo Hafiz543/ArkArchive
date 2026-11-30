@@ -168,7 +168,7 @@ class ArchiveTag extends StatelessWidget {
 class PreviewNotice extends StatelessWidget {
   const PreviewNotice({
     super.key,
-    this.text = '功能预览 · 本页操作仅演示界面，不会下载、删除或保存设置。',
+    this.text = 'Pratinjau fitur · Tindakan di halaman ini hanya menampilkan antarmuka, tidak akan mengunduh, menghapus, atau menyimpan pengaturan.',
   });
   final String text;
 
@@ -252,5 +252,5 @@ class ArchiveEmpty extends StatelessWidget {
 void showPreviewMessage(BuildContext context, String feature) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text('$feature尚未接入，本次仅预览界面。')));
+    ..showSnackBar(SnackBar(content: Text('$feature belum terhubung, kali ini hanya pratinjau antarmuka.')));
 }

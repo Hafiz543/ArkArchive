@@ -27,7 +27,7 @@ class AndroidExportBackend implements ExportTargetBackend {
   final Future<Directory> Function() _cacheDirectory;
   final Future<void> Function(String, String) _share;
 
-  static const _exportFolder = '方舟档案室导出';
+  static const _exportFolder = 'Ekspor ArkArchive';
 
   static const _channel = MethodChannel('story_export/share');
 
@@ -57,13 +57,13 @@ class AndroidExportBackend implements ExportTargetBackend {
 
   @override
   String destinationSummary(String parentPath, String rootName) =>
-      '打包为 ${rootName.replaceAll('/', '_')}.zip，完成后通过系统分享保存';
+      'Dikemas sebagai ${rootName.replaceAll('/', '_')}.zip, setelah selesai simpan melalui berbagi sistem';
 
   @override
-  String describeCompletion(String rootPath) => '素材已打包为 $rootPath';
+  String describeCompletion(String rootPath) => 'Materi sudah dikemas sebagai $rootPath';
 
   @override
-  String get openActionLabel => '分享';
+  String get openActionLabel => 'Bagikan';
 
   @override
   Future<String> createDirectory(String parentPath, String name) async {
@@ -76,7 +76,7 @@ class AndroidExportBackend implements ExportTargetBackend {
         .where((segment) => segment.trim().isNotEmpty)
         .map(sanitizeFileName)
         .join('_');
-    if (stem.isEmpty) throw ArgumentError('导出目录名为空');
+    if (stem.isEmpty) throw ArgumentError('Nama direktori ekspor kosong');
     var candidate = stem;
     var index = 1;
     File zip;
@@ -104,13 +104,13 @@ class AndroidExportBackend implements ExportTargetBackend {
   @override
   Future<void> writeFile(String relativePath, List<int> bytes) async {
     final encoder = _encoder;
-    if (encoder == null) throw StateError('尚未创建导出目录');
+    if (encoder == null) throw StateError('Direktori ekspor belum dibuat');
     final segments = relativePath
         .split('/')
         .where((segment) => segment.isNotEmpty)
         .map(sanitizeFileName)
         .toList();
-    if (segments.isEmpty) throw ArgumentError('导出文件路径为空');
+    if (segments.isEmpty) throw ArgumentError('Jalur file ekspor kosong');
     final data = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
     final entry = ArchiveFile(segments.join('/'), data.length, data);
     entry.compress = !_storedExtensions.contains(_extensionOf(entry.name));
@@ -146,8 +146,8 @@ class AndroidExportBackend implements ExportTargetBackend {
   @override
   Future<void> openResult() async {
     final zip = _zip;
-    if (zip == null) throw StateError('尚未创建导出目录');
-    await _share(zip.path, _rootName ?? '素材.zip');
+    if (zip == null) throw StateError('Direktori ekspor belum dibuat');
+    await _share(zip.path, _rootName ?? 'Materi.zip');
   }
 
   static Future<void> _shareViaSystem(String path, String displayName) async {

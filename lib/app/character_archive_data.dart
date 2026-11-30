@@ -9,7 +9,7 @@ String normalizeCharacterQuery(String value) =>
 
 Map<String, dynamic> _object(Object? value) {
   if (value is! Map<String, dynamic>) {
-    throw const FormatException('人物档案结构无效');
+    throw const FormatException('Struktur arsip karakter tidak valid');
   }
   return value;
 }
@@ -60,7 +60,7 @@ class CharacterSummary {
       lineCount = _integer(json, 'lineCount'),
       detailFile = _text(json, 'detailFile') {
     if (detailFile != characterDetailFilename(id)) {
-      throw const FormatException('人物详情引用无效');
+      throw const FormatException('Referensi detail karakter tidak valid');
     }
   }
 
@@ -116,7 +116,7 @@ class CharacterIndex {
       version = _text(json, 'version'),
       generatedAt = DateTime.tryParse(_text(json, 'generatedAt')) {
     if (json['schema'] != 1 || _object(json['coverage'])['complete'] != true) {
-      throw const FormatException('人物档案版本不支持或数据不完整');
+      throw const FormatException('Versi arsip karakter tidak didukung atau data tidak lengkap');
     }
   }
   final List<CharacterSummary> people;
@@ -187,10 +187,10 @@ class CharacterArtwork {
       formId = _text(json, 'formId');
   final String url, kind, formId;
   String get label => switch (kind) {
-    'elite0' => '基础立绘',
-    'elite2' => '精英二立绘',
-    'avatar' => '头像',
-    _ => '剧情立绘',
+    'elite0' => 'Ilustrasi dasar',
+    'elite2' => 'Ilustrasi Elite 2',
+    'avatar' => 'Avatar',
+    _ => 'Ilustrasi cerita',
   };
 }
 
@@ -259,7 +259,7 @@ class CharacterRepository {
       final detail = CharacterDetail.fromJson(
         await _read('details/${person.detailFile}'),
       );
-      if (detail.id != person.id) throw const FormatException('人物详情与索引不匹配');
+      if (detail.id != person.id) throw const FormatException('Detail karakter tidak cocok dengan indeks');
       return detail;
     });
   }

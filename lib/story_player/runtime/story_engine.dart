@@ -443,7 +443,7 @@ class StoryEngine extends ChangeNotifier {
     try {
       await video.stop();
     } catch (e) {
-      if (!_disposed) warn('停止视频失败：$e');
+      if (!_disposed) warn('Gagal menghentikan video: $e');
     }
   }
 
@@ -559,7 +559,7 @@ class StoryEngine extends ChangeNotifier {
 
   String translate(String text) => text.replaceAllMapped(
     RegExp(r'\{@([^}]+)\}'),
-    (m) => m[1] == 'nickname' ? '博士' : variables[m[1]]?.toString() ?? m[0]!,
+    (m) => m[1] == 'nickname' ? 'Doctor' : variables[m[1]]?.toString() ?? m[0]!,
   );
   static String plainText(String text) => text
       .replaceAll(
@@ -951,12 +951,12 @@ class StoryEngine extends ChangeNotifier {
     try {
       resolved = resolveFxName(name, variables);
     } on FormatException catch (e) {
-      warn('第 ${c.line} 行：${e.message}');
+      warn('Baris ${c.line}: ${e.message}');
       return;
     }
     final asset = effectAssets[resolved];
     if (asset == null) {
-      warn('第 ${c.line} 行：特效 $resolved 未加载（未打包或资源加载失败）');
+      warn('Baris ${c.line}: efek $resolved belum dimuat (belum dikemas atau gagal memuat sumber daya)');
       return;
     }
     final effect = StageEffect(
@@ -1434,12 +1434,12 @@ class StoryEngine extends ChangeNotifier {
     if (c.tag == 'subtitle' || c.tag == 'sticker') _logOverlay(c);
     final handler = handlers[c.tag];
     if (handler == null) {
-      warn('第 ${c.line} 行：暂不支持 [${c.tag}]');
+      warn('Baris ${c.line}: [${c.tag}] belum didukung');
     } else {
       try {
         await handler(c);
       } catch (e) {
-        warn('第 ${c.line} 行 [${c.tag}]：$e');
+        warn('Baris ${c.line} [${c.tag}]: $e');
       }
     }
     return false;
@@ -1464,7 +1464,7 @@ class StoryEngine extends ChangeNotifier {
   /// 沿实际执行路径重建场景，避免重播等待、历史音效或改变选项分支。
   Future<void> restore(PlaybackCheckpoint saved) async {
     if (!saved.isValidFor(script) || cursor != 0) {
-      throw const FormatException('观看断点已失效');
+      throw const FormatException('Titik tonton sudah tidak valid');
     }
     if (saved.cursor == 0) {
       await start();
@@ -1481,7 +1481,7 @@ class StoryEngine extends ChangeNotifier {
           final index = -step - 2;
           if (index >= state.choices.length ||
               !_applyChoice(state.choices[index].value)) {
-            throw const FormatException('观看断点的选项已失效');
+            throw const FormatException('Pilihan pada titik tonton sudah tidak valid');
           }
           continue;
         } else {
@@ -1492,7 +1492,7 @@ class StoryEngine extends ChangeNotifier {
         _playbackTrace.add(step);
       }
       if (!_waitingInput && state.choices.isEmpty) {
-        throw const FormatException('观看断点没有可恢复的对白或选项');
+        throw const FormatException('Titik tonton tidak memiliki dialog atau pilihan yang bisa dipulihkan');
       }
       cursor = saved.cursor;
       _skipNodeIndex = _skipNodes.where((node) => node.index < cursor).length;
@@ -1827,7 +1827,7 @@ class StoryEngine extends ChangeNotifier {
       if (rawOptions.isEmpty) {
         _selectedValue = 0;
         _predicates = null;
-        warn('第 ${c.line} 行：decision 缺少 options 参数');
+        warn('Baris ${c.line}: decision tidak memiliki parameter options');
         return;
       }
       final options = rawOptions.split(';');
@@ -1847,7 +1847,7 @@ class StoryEngine extends ChangeNotifier {
           ),
       ];
       _decisionValues = values;
-      if (options.length > 4) warn('第 ${c.line} 行：decision 选项超过 4 个');
+      if (options.length > 4) warn('Baris ${c.line}: pilihan decision lebih dari 4');
     });
     register('predicate', (c) async {
       // 参考端：references 缺省/为空表示放行全部。
@@ -1863,7 +1863,7 @@ class StoryEngine extends ChangeNotifier {
         (x) => x.tag == 'label' && x.value('name') == c.value('name'),
       );
       if (target < 0) {
-        warn('第 ${c.line} 行：跳转目标不存在：${c.value('name')}');
+        warn('Baris ${c.line}: target lompatan tidak ada: ${c.value('name')}');
         return;
       }
       cursor = target + 1;
@@ -2016,7 +2016,7 @@ class StoryEngine extends ChangeNotifier {
     final seconds = c.number('duration');
     final ease = c.value('ease');
     if (loop && c.flag('block')) {
-      warn('第 ${c.line} 行：${c.tag} 的 loop 与 block 同时为真，忽略 block');
+      warn('Baris ${c.line}: loop dan block ${c.tag} sama-sama true, block diabaikan');
     }
     final future = animate(
       c.tag,
@@ -2145,7 +2145,7 @@ class StoryEngine extends ChangeNotifier {
       return;
     }
     if (direction > 7) {
-      warn('第 ${c.line} 行：curtain 方向无效：$direction');
+      warn('Baris ${c.line}: arah curtain tidak valid: $direction');
       return;
     }
     final item = state.curtains.putIfAbsent(
@@ -2189,7 +2189,7 @@ class StoryEngine extends ChangeNotifier {
     final keep = c.flag('keep');
     final seconds = scaled(c.number('fadetime', .4));
     if (effect == 'Chaos') {
-      warn('第 ${c.line} 行：cameraeffect Chaos 参考端同样不支持，跳过');
+      warn('Baris ${c.line}: cameraeffect Chaos juga tidak didukung di referensi, dilewati');
       return;
     }
     if (effect == 'Colorinverse') {
@@ -2264,7 +2264,7 @@ class StoryEngine extends ChangeNotifier {
     final id = c.value('id');
     if (!['char', 'bg', 'cg', 'lbg'].contains(type) &&
         !(type == 'cgitem' && id.isNotEmpty)) {
-      warn('第 ${c.line} 行：未支持的 focusout 类型：$type');
+      warn('Baris ${c.line}: tipe focusout tidak didukung: $type');
       return;
     }
     final key = type == 'cgitem' ? 'cgitem:$id' : type;
@@ -2322,7 +2322,7 @@ class StoryEngine extends ChangeNotifier {
     }
     final slot = _slot(rawSlot);
     if (slot.isEmpty) {
-      warn('第 ${c.line} 行：charslot 槽位不受支持：$rawSlot');
+      warn('Baris ${c.line}: slot charslot tidak didukung: $rawSlot');
       return;
     }
     final end = c.value('end').trim().toLowerCase() != 'false';
@@ -2577,7 +2577,7 @@ class StoryEngine extends ChangeNotifier {
   Future<void> _characterAction(StoryCommand c) async {
     final type = c.value('type');
     if (!['exit', 'jump', 'move', 'shake', 'zoom'].contains(type)) {
-      warn('第 ${c.line} 行：characteraction 类型无效：$type');
+      warn('Baris ${c.line}: tipe characteraction tidak valid: $type');
       return;
     }
     final nameArg = c.value('name');
@@ -2589,7 +2589,7 @@ class StoryEngine extends ChangeNotifier {
     };
     final node = state.characters.lastWhereOrNull((n) => n.slot == slot);
     if (node == null) {
-      warn('第 ${c.line} 行：characteraction 目标槽位无立绘：$slot');
+      warn('Baris ${c.line}: slot target characteraction tidak memiliki ilustrasi karakter: $slot');
       return;
     }
     var action = type;
@@ -2645,7 +2645,7 @@ class StoryEngine extends ChangeNotifier {
       case 'zoom':
         final pivotX = c.number('xpos', .5), pivotY = c.number('ypos', .5);
         if (pivotX < 0 || pivotX > 1 || pivotY < 0 || pivotY > 1) {
-          warn('第 ${c.line} 行：characteraction zoom 轴心越界：$pivotX,$pivotY');
+          warn('Baris ${c.line}: poros zoom characteraction di luar batas: $pivotX,$pivotY');
           return;
         }
         final base = c.number('scale', 1);
@@ -2737,7 +2737,7 @@ class StoryEngine extends ChangeNotifier {
       if (keys.length != 4 ||
           solidWidths.length != 2 ||
           solidHeights.length != 2) {
-        warn('第 ${c.line} 行：gridbg 需要 4 图与 2×2 尺寸，实际 ${keys.length} 图');
+        warn('Baris ${c.line}: gridbg membutuhkan 4 gambar dengan ukuran 2×2, sebenarnya ${keys.length} gambar');
         return;
       }
     } else if (c.tag == 'verticalbg') {
@@ -2747,14 +2747,14 @@ class StoryEngine extends ChangeNotifier {
           solidWidths.length != 1 ||
           solidHeights.length != keys.length) {
         warn(
-          '第 ${c.line} 行：verticalbg 需要 width_count*height_count===image_count',
+          'Baris ${c.line}: verticalbg membutuhkan width_count*height_count===image_count',
         );
         return;
       }
     } else {
       layout = 'large';
       if (keys.length != 2 || solidWidths.length != 2) {
-        warn('第 ${c.line} 行：largebg 需要 2 图横向拼接');
+        warn('Baris ${c.line}: largebg membutuhkan 2 gambar yang disambung horizontal');
         return;
       }
     }
@@ -2821,7 +2821,7 @@ class StoryEngine extends ChangeNotifier {
       loop: loop,
     );
     if (loop && c.flag('block')) {
-      warn('第 ${c.line} 行：${c.tag} 的 loop 与 block 同时为真，忽略 block');
+      warn('Baris ${c.line}: loop dan block ${c.tag} sama-sama true, block diabaikan');
     }
     if (c.flag('block') && !loop) await future;
   }
@@ -2834,15 +2834,15 @@ class StoryEngine extends ChangeNotifier {
     final key = id.isNotEmpty ? '${image}_$id' : image;
     final style = c.value('style', 'cg');
     if (style == 'blocker') {
-      warn('第 ${c.line} 行：cgitem style=blocker 为原生专用精灵，参考端同样跳过');
+      warn('Baris ${c.line}: cgitem style=blocker adalah sprite khusus native, di referensi juga dilewati');
       return;
     }
     if (style != 'cg') {
-      warn('第 ${c.line} 行：cgitem style 未注册：$style');
+      warn('Baris ${c.line}: style cgitem belum terdaftar: $style');
       return;
     }
     if (image.isEmpty) {
-      warn('第 ${c.line} 行：cgitem 缺少 image');
+      warn('Baris ${c.line}: cgitem tidak memiliki image');
       return;
     }
     state.cgItems.remove(key);
@@ -3031,7 +3031,7 @@ class StoryEngine extends ChangeNotifier {
       slot = slotMap[numericSlot]!;
     }
     if (!['bgover', 'charover', 'cgover'].contains(slot)) {
-      warn('第 ${c.line} 行：avgdisplay 槽位无效：$slot');
+      warn('Baris ${c.line}: slot avgdisplay tidak valid: $slot');
       return;
     }
     final id = c.value('id');
@@ -3043,7 +3043,7 @@ class StoryEngine extends ChangeNotifier {
       return;
     }
     if (style != 'bg') {
-      warn('第 ${c.line} 行：avgdisplay 样式参考端同样不支持：$style');
+      warn('Baris ${c.line}: style avgdisplay juga tidak didukung di referensi: $style');
       return;
     }
     final item = AvgDisplayItem(
@@ -3069,7 +3069,7 @@ class StoryEngine extends ChangeNotifier {
         _itemSlotInUse = false;
         await _hideShowItems(fadeMs);
       }
-      warn('第 ${c.line} 行：showitem 样式未注册：$style');
+      warn('Baris ${c.line}: style showitem belum terdaftar: $style');
       return;
     }
     final image = c.value('image');
@@ -3174,7 +3174,7 @@ class StoryEngine extends ChangeNotifier {
   Future<void> _characterCutin(StoryCommand c) async {
     final widgetId = c.value('widgetid');
     if (widgetId.isEmpty) {
-      warn('第 ${c.line} 行：charactercutin 缺少 widgetID');
+      warn('Baris ${c.line}: charactercutin tidak memiliki widgetID');
       return;
     }
     final fadeMs = scaled(c.number('fadetime', .4)) * 1000;
@@ -3226,7 +3226,7 @@ class StoryEngine extends ChangeNotifier {
     final showCharacter = name != 'char_empty';
     final existing = state.cutins[widgetId];
     if (!showCharacter && existing == null) {
-      warn('第 ${c.line} 行：charactercutin 未找到立绘 $name，仅展示空窗口');
+      warn('Baris ${c.line}: charactercutin tidak menemukan ilustrasi karakter $name, hanya menampilkan jendela kosong');
     }
     if (existing != null) {
       final session = ++existing.hideEpoch;
@@ -3382,7 +3382,7 @@ class StoryEngine extends ChangeNotifier {
   Future<void> _sticker(StoryCommand c) async {
     final id = c.value('id');
     if (id.isEmpty) {
-      warn('第 ${c.line} 行：sticker 缺少 id');
+      warn('Baris ${c.line}: sticker tidak memiliki id');
       return;
     }
     final multi = c.flag('multi');
@@ -3421,7 +3421,7 @@ class StoryEngine extends ChangeNotifier {
     }
     if (x < 0 || x > 1280 || y < 0 || y > 720 || text.isEmpty) return;
     if (state.stickers.length >= 20) {
-      warn('第 ${c.line} 行：sticker 数量达到上限 20');
+      warn('Baris ${c.line}: jumlah sticker mencapai batas 20');
     }
     final delay = double.tryParse(c.value('delay'));
     final overlay =
@@ -3636,7 +3636,7 @@ class StoryEngine extends ChangeNotifier {
   Future<void> _animText(StoryCommand c) async {
     final name = c.value('name');
     if (name != 'group_location_stamp') {
-      warn('第 ${c.line} 行：animtext 名称参考端同样不支持：$name');
+      warn('Baris ${c.line}: nama animtext juga tidak didukung di referensi: $name');
       return;
     }
     final pos = _point(c.value('pos'));
@@ -3747,7 +3747,7 @@ class StoryEngine extends ChangeNotifier {
       return;
     }
     if (channel == '-1') {
-      warn('第 ${c.line} 行：interlude 缺少 channel');
+      warn('Baris ${c.line}: interlude tidak memiliki channel');
       return;
     }
     final existing = state.interludes[channel];

@@ -99,7 +99,7 @@ class AssetStore {
       Connectivity().onConnectivityChanged;
 
   Future<void> clearCache({Set<Uri> keep = const {}}) async {
-    if (_movingCache || _pending.isNotEmpty) throw StateError('请等待当前资源加载结束');
+    if (_movingCache || _pending.isNotEmpty) throw StateError('Tunggu pemuatan sumber daya saat ini selesai');
     _movingCache = true;
     try {
       await _settingsWrite.catchError((_) {});
@@ -128,7 +128,7 @@ class AssetStore {
   Future<void> deleteStoryAssets(String story) => _cache.deleteStory(story);
 
   Future<void> moveCacheDirectory(String parentPath) async {
-    if (_movingCache || _pending.isNotEmpty) throw StateError('请等待当前资源加载结束');
+    if (_movingCache || _pending.isNotEmpty) throw StateError('Tunggu pemuatan sumber daya saat ini selesai');
     _movingCache = true;
     try {
       await _settingsWrite.catchError((_) {});
@@ -187,7 +187,7 @@ class AssetStore {
                 const Duration(seconds: 30),
                 onTimeout: () {
                   if (!abort.isCompleted) abort.complete();
-                  throw TimeoutException('请求超时：$uri');
+                  throw TimeoutException('Permintaan kehabisan waktu: $uri');
                 },
               );
           if (!interrupted) return response;
@@ -262,7 +262,7 @@ class AssetStore {
   }
 
   Future<void> setConcurrency(int value) async {
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     if (value < 1 || value > 8) throw RangeError.range(value, 1, 8);
     concurrency = value;
     final write = _settingsWrite
@@ -288,7 +288,7 @@ class AssetStore {
   }
 
   Future<void> setExportDirectory(String path) async {
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     final write = _settingsWrite
         .catchError((_) {})
         .then(
@@ -302,7 +302,7 @@ class AssetStore {
   }
 
   Future<void> setMobileDataApproved(bool value) async {
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     mobileDataApproved = value;
     final write = _settingsWrite
         .catchError((_) {})
@@ -318,7 +318,7 @@ class AssetStore {
 
   Future<void> setPlaybackSettings(PlaybackSettings value) async {
     playbackSettings = value;
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     final bytes = Uint8List.fromList(utf8.encode(jsonEncode(value.toJson())));
     final write = _settingsWrite
         .catchError((_) {})
@@ -328,7 +328,7 @@ class AssetStore {
   }
 
   Future<void> markStoryCompleted(String path) async {
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     final write = _settingsWrite.catchError((_) {}).then((_) async {
       if (completedStories.contains(path)) return;
       final updated = {...completedStories, path};
@@ -354,7 +354,7 @@ class AssetStore {
     String path,
     PlaybackProgress? value,
   ) async {
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     final write = _settingsWrite.catchError((_) {}).then((_) async {
       final updated = Map<String, PlaybackProgress>.of(playbackProgresses);
       if (value == null) {
@@ -398,17 +398,17 @@ class AssetStore {
   }
 
   Future<Uint8List?> readCache(Uri uri) async {
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     return _cache.read(uri);
   }
 
   Future<Uint8List?> readStoryCache(Uri uri, String story) async {
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     return _cache.read(uri, story: story, allowShared: false);
   }
 
   Future<void> writeCache(Uri uri, Uint8List bytes) async {
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     return _cache.write(uri, bytes);
   }
 
@@ -423,7 +423,7 @@ class AssetStore {
     if (response.statusCode != 200) {
       throw http.ClientException('HTTP ${response.statusCode}：$uri', uri);
     }
-    if (response.bodyBytes.isEmpty) throw FormatException('资源为空：$uri');
+    if (response.bodyBytes.isEmpty) throw FormatException('Sumber daya kosong: $uri');
     return response.bodyBytes;
   }
 
@@ -434,9 +434,9 @@ class AssetStore {
 
   Future<Uint8List> _load(Uri uri, {required bool shared}) async {
     await (Zone.current[_cacheControlZone] as CacheControl?)?.checkpoint();
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     if (!['http', 'https'].contains(uri.scheme)) {
-      throw FormatException('仅支持 HTTP(S) 资源：$uri');
+      throw FormatException('Hanya sumber daya HTTP(S) yang didukung: $uri');
     }
     final isolatedDownload =
         !shared &&
@@ -492,10 +492,10 @@ class AssetStore {
                 r'\.(png|mp3|json|txt)$',
                 caseSensitive: false,
               ).hasMatch(uri.path)) {
-            throw FormatException('资源地址返回了 HTML 页面：$uri');
+            throw FormatException('Alamat sumber daya mengembalikan halaman HTML: $uri');
           }
           bytes = response.bodyBytes;
-          if (bytes.isEmpty) throw FormatException('资源为空：$uri');
+          if (bytes.isEmpty) throw FormatException('Sumber daya kosong: $uri');
           break;
         } on TimeoutException {
           if (attempt > 0) rethrow;
@@ -536,7 +536,7 @@ class AssetStore {
 
   /// 已缓存资源在磁盘上的字节数；两层都未命中返回 null，不发起网络请求。
   Future<int?> cachedSize(Uri uri, {String? story}) async {
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     try {
       if (story != null) {
         final size = await _cache.sizeOf(uri, story: story);
@@ -556,9 +556,9 @@ class AssetStore {
     String? story,
     List<Uri> alternates = const [],
   }) async {
-    if (_movingCache) throw StateError('缓存目录迁移中');
+    if (_movingCache) throw StateError('Direktori cache sedang dipindahkan');
     if (!['http', 'https'].contains(uri.scheme)) {
-      throw FormatException('仅支持 HTTP(S) 资源：$uri');
+      throw FormatException('Hanya sumber daya HTTP(S) yang didukung: $uri');
     }
     try {
       if (story != null) {
@@ -579,7 +579,7 @@ class AssetStore {
         failure ??= error;
       }
     }
-    throw failure ?? FormatException('资源为空：$uri');
+    throw failure ?? FormatException('Sumber daya kosong: $uri');
   }
 
   Future<Uint8List> _fetchValidated(Uri uri) async {
@@ -593,9 +593,9 @@ class AssetStore {
           r'\.(png|mp3|json|txt)$',
           caseSensitive: false,
         ).hasMatch(uri.path)) {
-      throw FormatException('资源地址返回了 HTML 页面：$uri');
+      throw FormatException('Alamat sumber daya mengembalikan halaman HTML: $uri');
     }
-    if (response.bodyBytes.isEmpty) throw FormatException('资源为空：$uri');
+    if (response.bodyBytes.isEmpty) throw FormatException('Sumber daya kosong: $uri');
     return response.bodyBytes;
   }
 

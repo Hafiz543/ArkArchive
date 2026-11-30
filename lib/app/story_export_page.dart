@@ -66,10 +66,10 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
   final _target = ExportTarget();
 
   static const _imageCategories = [
-    (Icons.image_outlined, '图片'),
-    (Icons.person_outline, '立绘'),
-    (Icons.music_note_outlined, '音频'),
-    (Icons.description_outlined, '脚本'),
+    (Icons.image_outlined, 'Gambar'),
+    (Icons.person_outline, 'Art Karakter'),
+    (Icons.music_note_outlined, 'Audio'),
+    (Icons.description_outlined, 'Skrip'),
   ];
 
   static const _imageKinds = {
@@ -264,7 +264,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
   Widget _header(BuildContext context, bool compact) {
     final package = _package;
     final colors = AppColors.of(context);
-    final status = widget.cached ? '已离线' : '未缓存';
+    final status = widget.cached ? 'Sudah offline' : 'Belum di-cache';
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: colors.borderSubtle)),
@@ -278,7 +278,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '导出《${widget.entry.title}》素材',
+                    'Ekspor aset "${widget.entry.title}"',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -289,8 +289,8 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
                   ),
                   if (!compact && package != null)
                     Text(
-                      '${widget.group?.name ?? '剧情素材'} · ${package.items.length} 项 / ${package.fileCount} 个文件 · '
-                      '${widget.cached ? '已离线缓存，无需联网' : '未缓存，预览与导出将从网络加载'}',
+                      '${widget.group?.name ?? 'Aset cerita'} · ${package.items.length} item / ${package.fileCount} file · '
+                      '${widget.cached ? 'Sudah di-cache offline, tidak perlu internet' : 'Belum di-cache, pratinjau & ekspor akan dimuat dari internet'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12, color: colors.subtext),
@@ -311,21 +311,21 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
                 package != null &&
                 _target.supportsDirectorySelection)
               IconButton(
-                tooltip: '更改保存目录：$_destination',
+                tooltip: 'Ubah direktori penyimpanan: $_destination',
                 onPressed: _pickDirectory,
                 icon: const Icon(Icons.folder_outlined, size: 18),
               ),
             IconButton(
-              tooltip: '素材版权',
+              tooltip: 'Hak Cipta Aset',
               onPressed: () => showDialog<void>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: const Text('素材版权'),
-                  content: const Text('素材版权归鹰角网络所有，仅供个人收藏与学习使用，请勿用于商业用途。'),
+                  title: const Text('Hak Cipta Aset'),
+                  content: const Text('Hak cipta aset milik Hypergryph, hanya untuk koleksi pribadi dan belajar, dilarang untuk keperluan komersial.'),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('知道了'),
+                      child: const Text('Mengerti'),
                     ),
                   ],
                 ),
@@ -333,7 +333,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
               icon: const Icon(Icons.info_outline, size: 18),
             ),
             IconButton(
-              tooltip: '关闭',
+              tooltip: 'Tutup',
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.close, size: 20),
             ),
@@ -352,7 +352,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
           Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              '无法读取素材清单：$_loadError',
+              'Tidak dapat membaca daftar aset: $_loadError',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -364,7 +364,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
           OutlinedButton.icon(
             onPressed: _load,
             icon: const Icon(Icons.refresh, size: 18),
-            label: const Text('重试'),
+            label: const Text('Coba Lagi'),
           ),
         ],
       );
@@ -422,7 +422,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
                   onPressed: _selected.length == _package!.items.length
                       ? null
                       : _selectAll,
-                  child: const Text('全选'),
+                  child: const Text('Pilih Semua'),
                 ),
               ),
               Expanded(
@@ -430,7 +430,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
                   onPressed: _selected.isEmpty
                       ? null
                       : () => setState(_selected.clear),
-                  child: const Text('清空'),
+                  child: const Text('Kosongkan'),
                 ),
               ),
             ],
@@ -562,7 +562,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
           child: items.isEmpty
               ? Center(
                   child: Text(
-                    '该剧情没有此类素材',
+                    'Cerita ini tidak memiliki aset jenis ini',
                     style: TextStyle(
                       fontSize: 13,
                       color: AppColors.of(context).subtext,
@@ -587,13 +587,13 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
       _ => <AssetKind>{},
     };
     final filters = [
-      ('全部', items.length),
+      ('Semua', items.length),
       for (final kind in kinds)
         (
           kind == AssetKind.music
               ? 'BGM'
               : kind == AssetKind.sfx
-              ? '音效'
+              ? 'Efek Suara'
               : _kindLabel(kind),
           items.where((item) => item.kind == kind).length,
         ),
@@ -615,7 +615,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(dropdown ? '类型：$name' : name),
+          Text(dropdown ? 'Jenis: $name' : name),
           const SizedBox(width: 4),
           _count(context, count, selected: index == active),
           if (dropdown) const Icon(Icons.arrow_drop_down, size: 16),
@@ -638,7 +638,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
                 ? Align(
                     alignment: Alignment.centerLeft,
                     child: PopupMenuButton<int>(
-                      tooltip: '筛选素材类型',
+                      tooltip: 'Filter jenis aset',
                       initialValue: active,
                       onSelected: select,
                       shape: _tacticalShape,
@@ -690,7 +690,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
           Text.rich(
             TextSpan(
               children: [
-                const TextSpan(text: '分类已选 '),
+                const TextSpan(text: 'Kategori terpilih '),
                 TextSpan(
                   text: '${items.where(_isSelected).length}/${items.length}',
                   style: const TextStyle(fontFamily: AppTypography.bender),
@@ -780,7 +780,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
         ),
         title: Text(item.title),
         subtitle: Text(
-          '原始剧情脚本${bytes == null ? '' : ' · ${_formatBytes(bytes)}'}',
+          'Skrip cerita asli${bytes == null ? '' : ' · ${_formatBytes(bytes)}'}',
           style: TextStyle(fontSize: 12, color: AppColors.of(context).subtext),
         ),
         trailing: Checkbox(
@@ -844,7 +844,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Text(
-            '正在导出素材…',
+            'Mengekspor aset…',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 20),
@@ -856,7 +856,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
           ),
           const SizedBox(height: 12),
           Text(
-            '${job.done} / ${job.total} 个文件 · ${_formatBytes(job.bytes)}',
+            '${job.done} / ${job.total} file · ${_formatBytes(job.bytes)}',
             style: TextStyle(
               fontSize: 12,
               color: AppColors.of(context).subtext,
@@ -868,12 +868,12 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
             children: [
               OutlinedButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('后台继续'),
+                child: const Text('Lanjutkan di latar'),
               ),
               const SizedBox(width: 12),
               TextButton(
                 onPressed: () => job.control.cancel(),
-                child: const Text('取消导出'),
+                child: const Text('Batalkan ekspor'),
               ),
             ],
           ),
@@ -901,8 +901,8 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
               const SizedBox(width: 8),
               Text(
                 result.completed
-                    ? '素材已导出'
-                    : '导出完成，${result.failures.length} 个文件失败',
+                    ? 'Aset sudah diekspor'
+                    : 'Ekspor selesai, ${result.failures.length} file gagal',
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -912,7 +912,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
           ),
           const SizedBox(height: 12),
           Text(
-            '${result.fileCount} 个文件 · ${_formatBytes(result.totalBytes)}\n${result.rootPath}',
+            '${result.fileCount} file · ${_formatBytes(result.totalBytes)}\n${result.rootPath}',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
@@ -940,7 +940,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
                       ),
                     if (result.failures.length > 12)
                       Text(
-                        '……等 ${result.failures.length} 个文件失败，详见 manifest.json',
+                        '…dan ${result.failures.length} file lainnya gagal, lihat manifest.json',
                         style: TextStyle(
                           fontSize: 11,
                           color: AppColors.of(context).danger,
@@ -974,7 +974,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
               const SizedBox(width: 12),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('关闭'),
+                child: const Text('Tutup'),
               ),
             ],
           ),
@@ -990,12 +990,12 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Text(
-            '导出失败',
+            'Ekspor gagal',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           Text(
-            job.error ?? '未知错误',
+            job.error ?? 'Error tidak diketahui',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
@@ -1006,7 +1006,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
           const SizedBox(height: 24),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('关闭'),
+            child: const Text('Tutup'),
           ),
         ],
       ),
@@ -1020,12 +1020,12 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Text(
-            '已取消导出',
+            'Ekspor dibatalkan',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           Text(
-            '未完成的文件已清理。',
+            'File yang belum selesai sudah dibersihkan.',
             style: TextStyle(
               fontSize: 12,
               color: AppColors.of(context).subtext,
@@ -1034,7 +1034,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
           const SizedBox(height: 24),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('关闭'),
+            child: const Text('Tutup'),
           ),
         ],
       ),
@@ -1051,8 +1051,8 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
           SnackBar(
             content: Text(
               job.target.supportsDirectorySelection
-                  ? '无法打开导出目录：$error'
-                  : '无法打开分享面板：$error',
+                  ? 'Tidak dapat membuka direktori ekspor: $error'
+                  : 'Tidak dapat membuka panel berbagi: $error',
             ),
           ),
         );
@@ -1119,14 +1119,14 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
                       : null,
                   tristate: true,
                   onChanged: total == 0 ? null : (_) => toggle(),
-                  semanticLabel: allSelected ? '清空选择' : '全选素材',
+                  semanticLabel: allSelected ? 'Hapus pilihan' : 'Pilih semua aset',
                 ),
                 ExcludeSemantics(
                   child: InkWell(
                     onTap: total == 0 ? null : toggle,
                     child: const Padding(
                       padding: EdgeInsets.symmetric(vertical: 14),
-                      child: Text('全选', style: TextStyle(fontSize: 12)),
+                      child: Text('Pilih Semua', style: TextStyle(fontSize: 12)),
                     ),
                   ),
                 ),
@@ -1154,7 +1154,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
               ),
             ),
             if (canPickDirectory)
-              TextButton(onPressed: _pickDirectory, child: const Text('更改')),
+              TextButton(onPressed: _pickDirectory, child: const Text('Ubah')),
           ],
           const SizedBox(width: 8),
           Expanded(
@@ -1183,7 +1183,7 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
                 Tooltip(
                   message: _destination,
                   child: Text(
-                    '打包 zip 后系统分享',
+                    'Dikemas sebagai zip lalu dibagikan lewat sistem',
                     style: TextStyle(fontSize: 10, color: colors.muted),
                   ),
                 ),
@@ -1197,30 +1197,30 @@ class _StoryExportDialogState extends State<StoryExportDialog> {
   }
 
   String _compactSelectionSummary() {
-    if (_selected.isEmpty) return '未选择素材';
+    if (_selected.isEmpty) return 'Belum ada aset dipilih';
     final (bytes, unknown) = _selectedBytes;
-    final count = '已选 ${_selected.length} 项';
+    final count = 'Terpilih ${_selected.length} item';
     if (unknown && bytes == 0) return count;
-    return '$count\n${unknown ? '已统计 ' : ''}${_formatBytes(bytes)}';
+    return '$count\n${unknown ? 'Sudah dihitung ' : ''}${_formatBytes(bytes)}';
   }
 
   String _selectionSummary() {
     final (bytes, unknown) = _selectedBytes;
     final files = _selectedFileCount;
-    if (_selected.isEmpty) return '未选择素材';
+    if (_selected.isEmpty) return 'Belum ada aset dipilih';
     final known = unknown
         ? bytes > 0
-              ? '已选 ${_selected.length} 项 · 已统计 ${_formatBytes(bytes)}'
-              : '已选 ${_selected.length} 项'
-        : '已选 ${_selected.length} 项 · ${_formatBytes(bytes)}';
-    return '$known / $files 个文件';
+              ? 'Terpilih ${_selected.length} item · Sudah dihitung ${_formatBytes(bytes)}'
+              : 'Terpilih ${_selected.length} item'
+        : 'Terpilih ${_selected.length} item · ${_formatBytes(bytes)}';
+    return '$known / $files file';
   }
 
-  String _exportButtonLabel() => '导出素材 (${_selected.length})';
+  String _exportButtonLabel() => 'Ekspor aset (${_selected.length})';
 
   Future<void> _pickDirectory() async {
     final path = await getDirectoryPath(
-      confirmButtonText: '选择此目录',
+      confirmButtonText: 'Pilih direktori ini',
       initialDirectory: _parentPath.isEmpty ? null : _parentPath,
     );
     if (mounted && path != null) setState(() => _parentPath = path);
@@ -1343,7 +1343,7 @@ class _AssetTileState extends State<_AssetTile> {
                         ),
                         color: colors.canvas.withValues(alpha: .78),
                         child: Text(
-                          '差分 ${item.files.length - 1}',
+                          '+${item.files.length - 1}',
                           style: TextStyle(fontSize: 10, color: colors.subtext),
                         ),
                       ),
@@ -1381,7 +1381,7 @@ class _AssetTileState extends State<_AssetTile> {
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
               child: Text(
-                widget.bytes == null ? '大小待统计' : _formatBytes(widget.bytes!),
+                widget.bytes == null ? 'Ukuran belum dihitung' : _formatBytes(widget.bytes!),
                 style: TextStyle(fontSize: 11, color: colors.subtext),
               ),
             ),
@@ -1401,7 +1401,7 @@ class _AssetTileState extends State<_AssetTile> {
           _load();
         }),
         icon: const Icon(Icons.refresh, size: 14),
-        label: const Text('加载失败，重试'),
+        label: const Text('Gagal memuat, coba lagi'),
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           textStyle: const TextStyle(fontSize: 11),
@@ -1470,7 +1470,7 @@ class _AudioTile extends StatelessWidget {
             vertical: 2,
           ),
           leading: IconButton(
-            tooltip: isVideo ? '视频素材不支持试听' : (playing ? '停止试听' : '试听 30 秒'),
+            tooltip: isVideo ? 'Aset video tidak mendukung pratinjau audio' : (playing ? 'Hentikan pratinjau' : 'Pratinjau 30 detik'),
             onPressed: isVideo
                 ? null
                 : () => audio.toggle(item.id, item.preview),
@@ -1511,13 +1511,13 @@ class _AudioTile extends StatelessWidget {
                 )
               : Text(
                   ended
-                      ? '试听结束，点击重新播放'
+                      ? 'Pratinjau selesai, ketuk untuk memutar lagi'
                       : error != null
-                      ? '无法试听'
+                      ? 'Tidak dapat mempratinjau'
                       : [
                           _kindLabel(item.kind),
                           if (item.files.length > 1)
-                            '含 ${item.files.length} 个文件',
+                            'Berisi ${item.files.length} file',
                           if (bytes != null) _formatBytes(bytes!),
                         ].join(' · '),
                   style: TextStyle(fontSize: 11, color: colors.subtext),
@@ -1615,7 +1615,7 @@ class _AssetImageViewerState extends State<_AssetImageViewer> {
                   bottom: 0,
                   child: Center(
                     child: IconButton(
-                      tooltip: '上一项',
+                      tooltip: 'Item sebelumnya',
                       onPressed: () => _move(-1),
                       icon: const Icon(
                         Icons.chevron_left,
@@ -1631,7 +1631,7 @@ class _AssetImageViewerState extends State<_AssetImageViewer> {
                   bottom: 0,
                   child: Center(
                     child: IconButton(
-                      tooltip: '下一项',
+                      tooltip: 'Item berikutnya',
                       onPressed: () => _move(1),
                       icon: const Icon(
                         Icons.chevron_right,
@@ -1646,7 +1646,7 @@ class _AssetImageViewerState extends State<_AssetImageViewer> {
                 top: 8,
                 right: 8,
                 child: IconButton(
-                  tooltip: '关闭预览',
+                  tooltip: 'Tutup pratinjau',
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close, color: Colors.white70),
                 ),
@@ -1695,7 +1695,7 @@ class _AssetImageViewerState extends State<_AssetImageViewer> {
                       Row(
                         children: [
                           Text(
-                            '包含在导出中',
+                            'Termasuk dalam ekspor',
                             style: TextStyle(
                               color: colors.onActive,
                               fontSize: 12,
@@ -1793,7 +1793,7 @@ class _ViewerImageState extends State<_ViewerImage> {
           }),
           icon: const Icon(Icons.refresh, size: 18, color: Colors.white70),
           label: const Text(
-            '加载失败，点击重试',
+            'Gagal memuat, ketuk untuk mencoba lagi',
             style: TextStyle(color: Colors.white70, fontSize: 13),
           ),
         ),
@@ -1812,15 +1812,15 @@ class _ViewerImageState extends State<_ViewerImage> {
 // ---------- 公共 ----------
 
 String _kindLabel(AssetKind kind) => switch (kind) {
-  AssetKind.background => '背景',
+  AssetKind.background => 'Latar',
   AssetKind.cg => 'CG',
-  AssetKind.cutin => '切入图',
-  AssetKind.other => '道具图',
-  AssetKind.character => '立绘',
+  AssetKind.cutin => 'Gambar Cut-in',
+  AssetKind.other => 'Gambar Properti',
+  AssetKind.character => 'Art Karakter',
   AssetKind.music => 'BGM',
-  AssetKind.sfx => '音效',
-  AssetKind.script => '脚本',
-  AssetKind.video => '视频',
+  AssetKind.sfx => 'Efek Suara',
+  AssetKind.script => 'Skrip',
+  AssetKind.video => 'Video',
 };
 
 String _formatBytes(int bytes) {

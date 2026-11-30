@@ -41,7 +41,7 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('无法打开这段剧情，请检查网络后重试。')));
+            .showSnackBar(const SnackBar(content: Text('Tidak dapat membuka cerita ini, periksa jaringan lalu coba lagi.')));
       }
     } finally {
       if (mounted) setState(() => _opening = false);
@@ -59,7 +59,7 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
             DropdownButtonFormField<String>(
               initialValue: _form,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: '人物形态'),
+              decoration: const InputDecoration(labelText: 'Bentuk Karakter'),
               items: widget.person.forms
                   .map(
                     (f) => DropdownMenuItem(
@@ -87,11 +87,11 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
             runSpacing: 4,
             children: [
               Text(
-                form == null ? '剧情角色' : '${form.profession} · ${form.rarity} 星',
+                form == null ? 'Karakter Cerita' : '${form.profession} · ${form.rarity} Bintang',
               ),
               if (widget.person.faction.isNotEmpty) Text(widget.person.faction),
               Text(
-                '已识别 ${widget.person.storyCount} 幕 · ${widget.person.lineCount} 句',
+                'Teridentifikasi ${widget.person.storyCount} cerita · ${widget.person.lineCount} baris',
               ),
             ],
           ),
@@ -135,19 +135,19 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
         if (widget.person.aliases.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: SelectableText('其他称呼：${widget.person.aliases.join('、')}'),
+            child: SelectableText('Nama lain: ${widget.person.aliases.join(', ')}'),
           ),
         if (profile.isEmpty)
           const Padding(
             padding: EdgeInsets.all(24),
-            child: Text('此形态暂无可展示的档案资料。'),
+            child: Text('Bentuk ini belum memiliki data arsip yang dapat ditampilkan.'),
           ),
         for (final section in profile)
           Card(
             child: ExpansionTile(
               key: ValueKey('${_form}_${detail.profile.indexOf(section)}'),
               initiallyExpanded: true,
-              title: Text(section.title.isEmpty ? '档案资料' : section.title),
+              title: Text(section.title.isEmpty ? 'Data Arsip' : section.title),
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -164,7 +164,7 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
           ),
         const SizedBox(height: 20),
         Text(
-          '资料来源：PRTS Wiki / 游戏公开数据。文本随应用更新；出场记录只包含已识别台词。',
+          'Sumber data: PRTS Wiki / data publik game. Teks mengikuti update aplikasi; catatan kemunculan hanya mencakup dialog yang teridentifikasi.',
           style: TextStyle(
             color: AppColors.of(context).subtext,
             fontSize: 12,
@@ -201,7 +201,7 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Text('暂无通过校验的立绘。图片缺失不影响档案阅读。', textAlign: TextAlign.center),
+          child: Text('Belum ada artwork yang lolos verifikasi. Gambar yang hilang tidak memengaruhi pembacaan arsip.', textAlign: TextAlign.center),
         ),
       );
     }
@@ -229,11 +229,11 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
         OutlinedButton.icon(
           onPressed: () => _zoom(selected.url),
           icon: const Icon(Icons.zoom_in),
-          label: const Text('放大查看'),
+          label: const Text('Perbesar'),
         ),
         const SizedBox(height: 12),
         Text(
-          '图片按需联网，已加载图片会进入共享缓存。',
+          'Gambar dimuat dari internet sesuai kebutuhan; gambar yang sudah dimuat masuk ke cache bersama.',
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.of(context).subtext, fontSize: 12),
         ),
@@ -254,7 +254,7 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
             ),
             const SizedBox(height: 6),
             Text(
-              '已识别 ${appearance.lineCount} 句',
+              '${appearance.lineCount} baris teridentifikasi',
               style: TextStyle(
                 color: AppColors.of(context).subtext,
                 fontSize: 12,
@@ -286,7 +286,7 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
                               ? null
                               : () => _replay(story, snippet),
                           icon: const Icon(Icons.play_circle_outline, size: 20),
-                          label: const Text('回放此处'),
+                          label: const Text('Putar Ulang di Sini'),
                         ),
                       ),
                   ],
@@ -320,7 +320,7 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
                 TextField(
                   onChanged: (value) => setState(() => _chapterQuery = value),
                   decoration: const InputDecoration(
-                    hintText: '筛选篇章或剧情标题',
+                    hintText: 'Filter chapter atau judul cerita',
                     prefixIcon: Icon(Icons.search),
                   ),
                 ),
@@ -328,12 +328,12 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
                 if (detail.appearances.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 32),
-                    child: Text('暂无已识别的出场记录；这不代表人物从未登场。'),
+                    child: Text('Belum ada catatan kemunculan yang teridentifikasi; bukan berarti karakter ini belum pernah muncul.'),
                   ),
                 if (detail.appearances.isNotEmpty && groups.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 32),
-                    child: Text('没有匹配的篇章。'),
+                    child: Text('Tidak ada chapter yang cocok.'),
                   ),
               ],
             ),
@@ -355,8 +355,8 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
                     _expandedChapters.remove(chapter);
                   }
                 }),
-                title: Text(chapter.isEmpty ? '其他篇章' : chapter),
-                subtitle: Text('${groups[chapter]!.length} 幕已识别出场'),
+                title: Text(chapter.isEmpty ? 'Chapter Lain' : chapter),
+                subtitle: Text('${groups[chapter]!.length} kemunculan teridentifikasi'),
                 children: [
                   for (final appearance in groups[chapter]!)
                     _appearance(
@@ -404,9 +404,9 @@ class _CharacterDetailPageState extends State<CharacterDetailPage> {
                     _identity(),
                     const TabBar(
                       tabs: [
-                        Tab(text: '档案'),
-                        Tab(text: '立绘'),
-                        Tab(text: '出场'),
+                        Tab(text: 'Arsip'),
+                        Tab(text: 'Artwork'),
+                        Tab(text: 'Kemunculan'),
                       ],
                     ),
                     Expanded(

@@ -28,7 +28,7 @@ CharacterReplayLocation locateCharacterReplay(
 
   if (document.sourceHash == story.scriptHash &&
       matches(snippet.commandIndex)) {
-    return CharacterReplayLocation(snippet.commandIndex, '已定位到所选台词。');
+    return CharacterReplayLocation(snippet.commandIndex, 'Sudah menemukan dialog yang dipilih.');
   }
   final candidates = [
     for (var i = 0; i < commands.length; i++)
@@ -43,6 +43,6 @@ CharacterReplayLocation locateCharacterReplay(
       ? candidates.single
       : null;
   return target == null
-      ? const CharacterReplayLocation(null, '脚本已变化或台词位置不明确，未自动定位。请从头观看。')
-      : CharacterReplayLocation(target, '脚本版本有变化，已按说话人和台词重新定位。');
+      ? const CharacterReplayLocation(null, 'Skrip sudah berubah atau posisi dialog tidak jelas, tidak dilokalisasi otomatis. Silakan tonton dari awal.')
+      : CharacterReplayLocation(target, 'Versi skrip berubah, sudah dilokalisasi ulang berdasarkan pembicara dan dialog.');
 }

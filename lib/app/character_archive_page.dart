@@ -76,16 +76,16 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('切换人物类型？'),
-          content: const Text('切换后将清除职业、阵营和星级筛选条件。'),
+          title: const Text('Ganti tipe karakter?'),
+          content: const Text('Setelah diganti, filter class, faksi, dan bintang akan dihapus.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('取消'),
+              child: const Text('Batal'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('切换'),
+              child: const Text('Ganti'),
             ),
           ],
         ),
@@ -139,17 +139,17 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                '筛选干员',
+                'Filter Operator',
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 20),
-              const Text('职业（包含各形态）'),
+              const Text('Class (termasuk semua bentuk)'),
               Wrap(
                 spacing: 8,
                 children: [
                   for (final c in ['', ...classes])
                     ChoiceChip(
-                      label: Text(c.isEmpty ? '全部职业' : c),
+                      label: Text(c.isEmpty ? 'Semua Class' : c),
                       selected: profession == c,
                       onSelected: (_) => update(() => profession = c),
                     ),
@@ -160,9 +160,9 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                 key: ValueKey(faction),
                 initialValue: faction,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: '阵营'),
+                decoration: const InputDecoration(labelText: 'Faksi'),
                 items: [
-                  const DropdownMenuItem(value: '', child: Text('全部阵营')),
+                  const DropdownMenuItem(value: '', child: Text('Semua Faksi')),
                   ...factions.map(
                     (f) => DropdownMenuItem(
                       value: f,
@@ -173,24 +173,24 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                 onChanged: (v) => update(() => faction = v ?? ''),
               ),
               const SizedBox(height: 16),
-              const Text('星级（包含各形态）'),
+              const Text('Bintang (termasuk semua bentuk)'),
               Wrap(
                 spacing: 8,
                 children: [
                   for (var i = 0; i <= 6; i++)
                     ChoiceChip(
-                      label: Text(i == 0 ? '全部星级' : '$i 星'),
+                      label: Text(i == 0 ? 'Semua Bintang' : '$i Bintang'),
                       selected: (rarity ?? 0) == i,
                       onSelected: (_) =>
                           update(() => rarity = i == 0 ? null : i),
                     ),
                 ],
               ),
-              const Text('职业和星级须由同一形态满足。'),
+              const Text('Class dan bintang harus dipenuhi oleh bentuk yang sama.'),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('应用筛选'),
+                child: const Text('Terapkan Filter'),
               ),
               TextButton(
                 onPressed: () => update(() {
@@ -198,7 +198,7 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                   faction = '';
                   rarity = null;
                 }),
-                child: const Text('重置筛选'),
+                child: const Text('Reset Filter'),
               ),
             ],
           ),
@@ -233,15 +233,15 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
 
   Widget _header(CharacterIndex index) {
     final orderLabel = switch (_order) {
-      CharacterOrder.appearances => '出场次数',
-      CharacterOrder.firstAppearance => '首次出场',
-      CharacterOrder.name => '人物名字',
-      CharacterOrder.rarity => '星级',
+      CharacterOrder.appearances => 'Jumlah Kemunculan',
+      CharacterOrder.firstAppearance => 'Kemunculan Pertama',
+      CharacterOrder.name => 'Nama Karakter',
+      CharacterOrder.rarity => 'Bintang',
     };
     return ArchivePageHeader(
       key: const Key('character-header'),
-      title: '人物档案',
-      subtitle: '收录 ${index.people.length} 位人物',
+      title: 'Arsip Karakter',
+      subtitle: 'Memuat ${index.people.length} karakter',
       maxWidth: 1440,
       bottom: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,12 +251,12 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
             onChanged: (_) => _change(() {}),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: '搜索人物、代号或英文名',
+              hintText: 'Cari karakter, codename, atau nama Inggris',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _search.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: '清除搜索',
+                      tooltip: 'Hapus Pencarian',
                       onPressed: () => _change(_search.clear),
                       icon: const Icon(Icons.close),
                     ),
@@ -271,9 +271,9 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                   child: Row(
                     children: [
                       for (final (value, label) in [
-                        ('', '全部'),
-                        ('operator', '干员'),
-                        ('npc', '剧情角色'),
+                        ('', 'Semua'),
+                        ('operator', 'Operator'),
+                        ('npc', 'Karakter Cerita'),
                       ])
                         Semantics(
                           selected: _kind == value,
@@ -312,7 +312,7 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                 ),
               ),
               IconButton(
-                tooltip: _filterCount == 0 ? '筛选' : '筛选：已选 $_filterCount 项',
+                tooltip: _filterCount == 0 ? 'Filter' : 'Filter: $_filterCount dipilih',
                 onPressed: () => _filters(index),
                 icon: Badge(
                   isLabelVisible: _filterCount > 0,
@@ -321,15 +321,15 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                 ),
               ),
               PopupMenuButton<CharacterOrder>(
-                tooltip: '排序：$orderLabel',
+                tooltip: 'Urutkan: $orderLabel',
                 initialValue: _order,
                 onSelected: (value) => _change(() => _order = value),
                 itemBuilder: (_) => [
                   for (final (value, label) in [
-                    (CharacterOrder.appearances, '出场次数'),
-                    (CharacterOrder.firstAppearance, '首次出场'),
-                    (CharacterOrder.name, '人物名字'),
-                    (CharacterOrder.rarity, '星级'),
+                    (CharacterOrder.appearances, 'Jumlah Kemunculan'),
+                    (CharacterOrder.firstAppearance, 'Kemunculan Pertama'),
+                    (CharacterOrder.name, 'Nama Karakter'),
+                    (CharacterOrder.rarity, 'Bintang'),
                   ])
                     CheckedPopupMenuItem(
                       value: value,
@@ -378,8 +378,8 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                 const SizedBox(height: 4),
                 Text(
                   person.isOperator
-                      ? '${person.profession} · ${person.rarity} 星'
-                      : '剧情角色',
+                      ? '${person.profession} · ${person.rarity} Bintang'
+                      : 'Karakter Cerita',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -399,7 +399,7 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                   ),
                 const SizedBox(height: 8),
                 Text(
-                  '${person.storyCount} 幕 · ${person.lineCount} 句',
+                  '${person.storyCount} cerita · ${person.lineCount} baris',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 12),
@@ -431,7 +431,7 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              const ArchiveHeading('人物档案', subtitle: '正在读取本地档案…'),
+              const ArchiveHeading('Arsip Karakter', subtitle: 'Sedang membaca arsip lokal…'),
               const SizedBox(height: 24),
               for (var i = 0; i < 6; i++)
                 Padding(
@@ -464,7 +464,7 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                     : (width / (210 * scale.clamp(1, 1.6))).floor().clamp(1, 6);
                 final date =
                     index.generatedAt?.toIso8601String().split('T').first ??
-                    '随应用更新';
+                    'Mengikuti update aplikasi';
                 return Column(
                   children: [
                     _header(index),
@@ -477,7 +477,7 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                               child: Text(
-                                '显示 ${people.length} 位 · 出场统计仅包含已识别台词 · 数据 $date',
+                                'Menampilkan ${people.length} karakter · Statistik kemunculan hanya mencakup dialog yang teridentifikasi · Data $date',
                                 style: TextStyle(
                                   color: AppColors.of(context).subtext,
                                   fontSize: 12,
@@ -494,19 +494,19 @@ class _CharacterArchivePageState extends State<CharacterArchivePage> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     const Text(
-                                      '没有找到匹配的人物',
+                                      'Tidak ditemukan karakter yang cocok',
                                       style: TextStyle(fontSize: 18),
                                     ),
                                     const SizedBox(height: 12),
                                     if (_filterCount > 0 || _kind.isNotEmpty)
                                       OutlinedButton(
                                         onPressed: _clearFilters,
-                                        child: const Text('清除筛选'),
+                                        child: const Text('Hapus Filter'),
                                       ),
                                     if (_search.text.isNotEmpty)
                                       TextButton(
                                         onPressed: () => _change(_search.clear),
-                                        child: const Text('清除搜索'),
+                                        child: const Text('Hapus Pencarian'),
                                       ),
                                   ],
                                 ),

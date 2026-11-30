@@ -10,22 +10,22 @@ class ExportTarget {
   bool get supportsDirectorySelection => false;
 
   String destinationSummary(String parentPath, String rootName) =>
-      '当前平台不支持导出素材';
+      'Platform saat ini tidak mendukung ekspor materi';
 
-  String describeCompletion(String rootPath) => '素材已导出';
+  String describeCompletion(String rootPath) => 'Materi sudah diekspor';
 
-  String get openActionLabel => '打开导出结果';
+  String get openActionLabel => 'Buka hasil ekspor';
 
   Future<String> createDirectory(String parentPath, String name) async =>
-      throw UnsupportedError('当前平台不支持导出素材');
+      throw UnsupportedError('Platform saat ini tidak mendukung ekspor materi');
 
   Future<void> writeFile(String relativePath, List<int> bytes) async =>
-      throw UnsupportedError('当前平台不支持导出素材');
+      throw UnsupportedError('Platform saat ini tidak mendukung ekspor materi');
 
   Future<void> commit() async {}
 
   Future<void> deleteDirectory() async {}
 
   Future<void> openResult() async =>
-      throw UnsupportedError('当前平台不支持打开导出结果');
+      throw UnsupportedError('Platform saat ini tidak mendukung membuka hasil ekspor');
 }
