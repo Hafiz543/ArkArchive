@@ -639,7 +639,7 @@ class _StoryLauncherState extends State<StoryLauncher> {
       final separator = defaultTargetPlatform == TargetPlatform.windows
           ? r'\'
           : '/';
-      return '${base.path}$separatorArkArchive';
+      return '${base.path}${separator}ArkArchive';
     } catch (_) {
       return '';
     }
