@@ -124,7 +124,7 @@ class StoryRepository {
     'https://torappu.prts.wiki/gamedata/latest/excel/story_review_table.json',
   );
   static final storyBase = Uri.parse(
-    'https://torappu.prts.wiki/gamedata/latest/story/',
+    'https://raw.githubusercontent.com/Hafiz543/Arknights-ID/main/story/',
   );
 
   /// PRTS 静态站漏同步过整个活动的剧情脚本（act13mini「好久不见」、
