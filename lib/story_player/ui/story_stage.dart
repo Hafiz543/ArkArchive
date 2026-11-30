@@ -44,13 +44,33 @@ class StoryStage extends StatelessWidget {
     builder: (context, _) {
       final s = engine.state;
       final base = storyDialogueStyle(fontFamily);
-      final spans = storyTextSpans(s.text, s.revealed, base);
-      final messageLayout = TextPainter(
+      // Teks Indonesia jauh lebih panjang dari teks Cina aslinya: dialog yang
+      // membungkus sampai 5 baris terpotong di tepi bawah layar, karena rumus
+      // lama selalu menempelkan ujung bawah teks di y=715.5 (hanya 4.5px dari
+      // tepi panggung 720). Kecilkan font bertahap (24 -> 19) sampai tingginya
+      // muat, lalu jaga ujung bawah maksimal di y=700 supaya ada margin aman.
+      var messageSize = 24.0;
+      var spans = storyTextSpans(s.text, s.revealed, base);
+      var messageLayout = TextPainter(
         text: TextSpan(children: spans),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: 735);
-      final messageTop =
-          626.5 - (messageLayout.height - 89).clamp(0.0, double.infinity);
+      while (messageSize > 19 && messageLayout.height > 144) {
+        messageSize -= 1;
+        messageLayout.dispose();
+        spans = storyTextSpans(
+          s.text,
+          s.revealed,
+          base.copyWith(fontSize: messageSize),
+        );
+        messageLayout = TextPainter(
+          text: TextSpan(children: spans),
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: 735);
+      }
+      final messageTop = messageLayout.height <= 89
+          ? 626.5
+          : (700 - messageLayout.height).clamp(480.0, 626.5);
       messageLayout.dispose();
       var nameSize = 30.0;
       while (nameSize > 25) {
